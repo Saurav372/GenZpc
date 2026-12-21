@@ -1,0 +1,34 @@
+<?php
+
+use App\DispatchOutbox;
+use App\StaffAccounts;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schedule;
+
+Artisan::command('staff:bootstrap {email} {name}', function (StaffAccounts $accounts) {
+    if (! $this->input->isInteractive() || ! $this->confirm('Enroll the first Super Admin?')) {
+        return 1;
+    }
+    $password = $this->secret('Staff password (14–72 bytes)');
+    if (! $password || ! hash_equals($password, (string) $this->secret('Repeat password'))) {
+        return 1;
+    }
+    $accounts->create($this->argument('email'), $this->argument('name'), $password);
+    $this->info('Account created. Complete MFA through the protected staff login.');
+
+    return 0;
+});
+Artisan::command('foundation:dispatch', function (DispatchOutbox $dispatcher) {
+    $this->info((string) $dispatcher->run());
+});
+Artisan::command('foundation:cleanup', function () {
+    foreach (['admin_sessions', 'customer_sessions', 'verification_challenges'] as $table) {
+        DB::table($table)->where('expires_at', '<=', now())->delete();
+    }
+});
+if (config('foundation.bounded_worker')) {
+    Schedule::command('queue:work database --stop-when-empty --max-time=45 --max-jobs=50 --timeout=45 --tries=3')->everyMinute()->withoutOverlapping(5);
+}
+Schedule::command('foundation:dispatch')->everyMinute()->withoutOverlapping(5);
+Schedule::command('foundation:cleanup')->hourly()->withoutOverlapping(10);

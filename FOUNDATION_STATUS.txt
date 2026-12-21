@@ -1,0 +1,20 @@
+GenZpc Phase C1 Foundation | 21 Dec 2026
+Local implementation verified. Deployment and live provider acceptance remain open. C2 has not started.
+
+PHP 8.4.10, Laravel 13.48.0, Fortify 1.45.0, PHPUnit 12.5.50.
+The existing local SQLite database has eight migrations, nine roles, 91 permissions, 234 grants and no seeded accounts. The users table is the Laravel customer root. Session tokens and contact, identity and proof records are separate. The seeder preserves deliberate revocations.
+
+Verification
+- SQLite in memory passed 32 tests with 435 assertions. Two MariaDB-only tests skipped.
+- Dedicated local MariaDB 10.4.32 genz_c1_test passed all 34 tests with 452 assertions. Migration rollback, reapplication and repeat seeding succeeded. This instance was temporary and has been removed.
+- Coverage includes concurrent claims, one-use proof and setting revision races, interrupted Laravel database worker recovery, revocation between enqueue and execution, and all nine roles against six decision grants on a test-only HTTP route and through queue dispatch.
+- Blade pages were rendered in feature tests and their JavaScript syntax checked. Browser and live network acceptance remain outstanding.
+- Run php vendor/bin/phpunit with the default in-memory test settings. For the MariaDB suite use a disposable local database named genz_c1_test on 127.0.0.1 and set DB_CONNECTION=mariadb, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME and DB_PASSWORD in the test process environment. Tests rebuild the test database.
+
+Operational checks before enabling access
+- Validate target MariaDB, HTTPS hosts and origin restrictions, private storage, persistent application key, shared cache and session configuration. Set APP_DEBUG=false. Configure the Cloudflare team issuer and audience. Validate the edge email against each individual staff identity.
+- Run migrations and database seeding on an authorized target. Use the interactive php artisan staff:bootstrap command with the owner's email and name. No live staff account was created. Complete mandatory MFA at /staff on the staff host. The customer surface is /account on the storefront host.
+- Run schedule:run each minute. Use a supervised database queue worker or enable FOUNDATION_BOUNDED_WORKER on a tested cron host. Monitor failed jobs, failed outbox events and quarantined webhooks.
+- Configure private email transport. Google and WhatsApp use injected adapters (App\IdentityGateway and foundation.whatsapp). Configure provider-specific webhook verifiers and handlers before enabling registry entries. Unconfigured providers cannot authenticate requests. No live external messages, payments or shipments were initiated.
+- Current choices include a 30-minute staff idle timeout adjustable from 10 to 60, a 10-minute recent MFA window, five-minute verification codes with five attempts, 24-hour recovery cases and a five-minute signed webhook time window. Customer registration is email-first. Additional methods require verified linking. Recovery replaces the primary email and removes previous login methods pending relinking.
+- Reconcile open C0 owner and accountant reviews separately. No later-phase business handlers or live integrations are included.
