@@ -23,7 +23,7 @@ class MariaRecoveryTest extends TestCase
  require 'vendor/autoload.php';
  $app=require 'bootstrap/app.php';
  $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
- if(DB::connection()->getDatabaseName()!=='genz_c1_test'){exit(89);}
+ Tests\TestDatabaseGuard::check($app, child: true);
  PHP;
 
         return new Process([PHP_BINARY, '-r', $boot.$code], base_path(), ['APP_ENV' => 'testing', 'DB_QUEUE_RETRY_AFTER' => '2', 'QUEUE_CONNECTION' => 'database', 'CACHE_STORE' => 'array']);
@@ -74,8 +74,8 @@ class MariaRecoveryTest extends TestCase
 
     public function test_concurrent_claim_and_interrupted_database_worker(): void
     {
-        if (DB::getDriverName() !== 'mariadb' || DB::connection()->getDatabaseName() !== 'genz_c1_test') {
-            $this->markTestSkipped('Requires an isolated genz_c1_test MariaDB database.');
+        if (DB::getDriverName() !== 'mariadb') {
+            $this->markTestSkipped('Requires an isolated MariaDB test database.');
         }
         $this->assertStringContainsString('MariaDB', DB::selectOne('select version() as v')->v);
         DB::transaction(fn () => app(OutboxStore::class)->enqueue('race', 'probe', 'one', [], now()));
