@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\DeliveryFailure;
 use App\NotificationGateway;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
@@ -20,18 +21,25 @@ class SendProof implements ShouldBeEncrypted, ShouldQueue
 
     public function handle(): void
     {
-        if ($this->purpose !== 'notice' && ! DB::table('verification_challenges')->where('id', $this->key)->whereNull('used_at')->where('expires_at', '>', now())->exists()) {
-            return;
+        $this->submit();
+    }
+
+    public function submit(): bool
+    {
+        if ($this->purpose !== 'notice' && ! DB::table('verification_challenges')->where('id', $this->key)->whereNull('used_at')->where('attempts', '<', 5)->where('purpose', $this->purpose)->where('expires_at', '>', now())->exists()) {
+            return false;
         }
         $mobile = str_starts_with($this->destination, '+');
         if ($mobile && ! app()->bound('foundation.whatsapp')) {
-            throw new \RuntimeException('Missing WhatsApp adapter');
+            throw new DeliveryFailure(false);
         }
         $gateway = $mobile ? app('foundation.whatsapp') : app(NotificationGateway::class);
         if (! $gateway instanceof NotificationGateway) {
-            throw new \RuntimeException('Missing notification adapter');
+            throw new DeliveryFailure(false);
         }
         $message = $this->purpose === 'notice' ? 'Your GenZpc account security details changed. Contact support if unexpected.' : 'GenZpc '.$this->purpose.' verification code: '.$this->code.'. Expires in five minutes. Never share it with staff.';
         $gateway->send($this->destination, $this->purpose, $message, $this->key);
+
+        return true;
     }
 }

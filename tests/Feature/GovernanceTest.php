@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\CloudflareAccessVerifier;
 use App\DispatchOutbox;
 use App\EventConsumer;
+use App\ExecutionProfile;
+use App\FoundationTick;
 use App\Http\Middleware\AuthenticatedSession;
 use App\Models\AdminUser;
 use App\OutboxStore;
@@ -103,12 +105,16 @@ class GovernanceTest extends TestCase
         $enroll = $this->postJson(self::Base.'login', $body)->assertOk()->json();
         $res = $this->postJson(self::Base.'login', $body + ['code' => (new Google2FA)->getCurrentOtp($enroll['enroll'])])->assertOk();
         $this->withCredentials()->withCookie('__Host-genz_staff', $res->getCookie('__Host-genz_staff')->getValue());
+        config(['foundation.execution_mode' => 'shared_cron']);
+        $this->getJson(self::Base.'health')->assertOk()->assertJsonPath('status', 'critical')->assertJsonMissingPath('recipient');
+        $this->assertDatabaseHas('audit_events', ['action' => 'operations.view']);
         $this->postJson(self::Base.'grant', ['role' => 'admin', 'permission' => 'settings.edit', 'enabled' => true])->assertForbidden();
         $this->postJson(self::Base.'grant', ['role' => 'admin', 'permission' => 'pricing.edit', 'enabled' => true])->assertOk();
         $this->postJson(self::Base.'grant', ['role' => 'admin', 'permission' => 'pricing.edit', 'enabled' => false])->assertOk();
         $this->seed();
         $this->assertDatabaseMissing('role_permissions', ['role_id' => DB::table('roles')->where('code', 'admin')->value('id'), 'permission_id' => DB::table('permissions')->where('code', 'pricing.edit')->value('id')]);
         DB::table('admin_roles')->where('admin_id', $this->root->id)->update(['role_id' => DB::table('roles')->where('code', 'admin')->value('id')]);
+        $this->getJson(self::Base.'health')->assertForbidden();
         $this->postJson(self::Base.'setting', ['name' => 'idle_minutes', 'value' => 30, 'version' => 0])->assertForbidden();
         $this->assertDatabaseCount('setting_versions', 0);
         $this->assertDatabaseHas('audit_events', ['action' => 'permission.denied']);
@@ -164,7 +170,11 @@ class GovernanceTest extends TestCase
                 config(['foundation.consumers' => ['test' => ['class' => EventConsumer::class, 'permission' => $action, 'scope' => 'test.scope']]]);
                 $key = $role.':'.$action;
                 DB::transaction(fn () => app(OutboxStore::class)->enqueue($key, 'test', (string) $staff->id, ['actor_id' => $staff->id], now()));
-                app(DispatchOutbox::class)->run();
+                if (ExecutionProfile::shared()) {
+                    $this->assertTrue(app(FoundationTick::class)->run());
+                } else {
+                    app(DispatchOutbox::class)->run();
+                }
                 $this->assertSame($bits[$i] === '1', in_array($key, $sink->keys, true), $key);
                 if ($bits[$i] === '1') {
                     $this->assertDatabaseHas('audit_events', ['actor_id' => $staff->id, 'action' => $action]);
@@ -197,6 +207,6 @@ class GovernanceTest extends TestCase
         $accounts->change($this->root, 'delegate', 'sales_executive', $admin->id, true);
         $accounts->change($admin, 'assign', 'sales_executive', $target->id, true);
         $this->assertTrue(app(StaffAccess::class)->allows($target, 'quotes.verify'));
-        $this->assertDatabaseHas('audit_events',['actor_id' => $admin->id, 'action' => 'staff.assign']);
+        $this->assertDatabaseHas('audit_events', ['actor_id' => $admin->id, 'action' => 'staff.assign']);
     }
 }

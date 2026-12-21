@@ -46,7 +46,7 @@ return [
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
             'require_tls' => true,
-            'timeout' => 10,
+            'timeout' => env('FOUNDATION_EXECUTION_MODE', 'worker') === 'shared_cron' ? 3 : 10,
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 

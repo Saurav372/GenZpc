@@ -54,6 +54,7 @@ class ReleaseReadinessTest extends TestCase
 
     public function test_release_checks_distinguish_hosts_and_reject_bounded_cron(): void
     {
+        config(['foundation.execution_mode' => 'worker']);
         $originalConnection = config('database.default');
         // Use inert values in memory. No DB reconnection, SMTP or external identity request.
         config([

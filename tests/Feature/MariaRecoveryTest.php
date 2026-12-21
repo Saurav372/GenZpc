@@ -100,6 +100,7 @@ class MariaRecoveryTest extends TestCase
         $this->assertSame(['lost', 'won'], $results);
         DB::table('outbox_events')->update(['lease_until' => now()->subSecond()]);
         config(['queue.default' => 'database']);
+        config(['foundation.execution_mode' => 'worker']);
         app(DispatchOutbox::class)->run();
         $this->assertDatabaseCount('jobs', 1);
         $command = <<<'PHP'
@@ -120,7 +121,7 @@ class MariaRecoveryTest extends TestCase
         $second = $this->child($command);
         $this->assertSame(0, $second->run(), $second->getErrorOutput().$second->getOutput());
         $this->assertDatabaseCount('jobs', 0);
-        $this->assertDatabaseHas('outbox_events',['state' => 'sent']);
-        $this->assertDatabaseHas('cache',['key' => 'race', 'value' => 'delivered']);
+        $this->assertDatabaseHas('outbox_events', ['state' => 'sent']);
+        $this->assertDatabaseHas('cache', ['key' => 'race', 'value' => 'delivered']);
     }
 }

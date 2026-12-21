@@ -12,6 +12,10 @@
 <p>Staff identity and second factor verified.</p>
 <p id="warning" role="alert" hidden>Your session expires in less than two minutes.</p>
 <button id="continue">Stay signed in</button>
+@if(\App\ExecutionProfile::shared())
+<button id="health" class="secondary">Check scheduler health</button>
+<pre id="report" aria-live="polite"></pre>
+@endif
 <button id="logout" class="secondary">Sign out</button>
 </section>
 @endsection
@@ -38,6 +42,13 @@ field('signin').onsubmit=event=>{
  return;
  }
  showSession(await request('session'));
+ });
+};
+if(field('health')) field('health').onclick=()=>{
+ field('report').textContent='';
+ run(async()=>{
+ const data=await request('health');
+ field('report').textContent=Object.entries(data).map(([key,value])=>key.replaceAll('_',' ')+': '+(value??'—')).join('\n');
  });
 };
 field('continue').onclick=()=>run(async()=>showSession(await request('activity',{})));

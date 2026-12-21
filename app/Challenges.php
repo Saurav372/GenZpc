@@ -3,6 +3,7 @@
 namespace App;
 
 use App\Jobs\SendProof;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -19,6 +20,9 @@ class Challenges
         $id = (string) Str::uuid();
         $digest = self::digest($purpose, $destination, $context);
         $key = 'proof:'.self::digest($destination);
+        if (ExecutionProfile::shared() && ! Cache::add($key.':cooldown', 1, 60)) {
+            return $id;
+        }
         if (RateLimiter::tooManyAttempts($key, 1)) {
             return $id;
         }
@@ -30,6 +34,11 @@ class Challenges
         DB::transaction(function () use ($digest, $purpose, $id, $code, $destination) {
             DB::table('verification_challenges')->where('context_digest', $digest)->whereNull('used_at')->update(['used_at' => now()]);
             DB::table('verification_challenges')->insert(['id' => $id, 'purpose' => $purpose, 'proof_digest' => self::digest($id, $code), 'context_digest' => $digest, 'expires_at' => now()->addMinutes(5), 'created_at' => now(), 'updated_at' => now()]);
+            if (ExecutionProfile::shared()) {
+                app(SharedDelivery::class)->register($id, $destination, $purpose, $code);
+
+                return;
+            }
             dispatch((new SendProof($destination, $purpose, $code, $id))->afterCommit());
         });
 
@@ -58,7 +67,12 @@ class Challenges
     public static function notify(int $customer): void
     {
         foreach (DB::table('customer_contacts')->where('customer_id', $customer)->pluck('normalized') as $address) {
-            dispatch((new SendProof($address,'notice','',(string) Str::uuid()))->afterCommit());
+            if (ExecutionProfile::shared()) {
+                app(SharedDelivery::class)->register((string) Str::uuid(), $address, 'notice');
+
+                continue;
+            }
+            dispatch((new SendProof($address, 'notice', '', (string) Str::uuid()))->afterCommit());
         }
     }
 }

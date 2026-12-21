@@ -20,6 +20,7 @@ Route::domain(config('foundation.staff'))->prefix('staff')->group(function () {
             Route::post($action, [GovernanceController::class, $action]);
         }
         Route::get('settings', [GovernanceController::class, 'settings']);
+        Route::get('health', [GovernanceController::class, 'health']);
         Route::get('audit', [GovernanceController::class, 'audit']);
         Route::post('recovery/open', [Recovery::class, 'open']);
         Route::post('recovery/review', [Recovery::class, 'review']);

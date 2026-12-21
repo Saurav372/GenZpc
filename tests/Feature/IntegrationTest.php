@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\DispatchOutbox;
 use App\EventConsumer;
+use App\ExecutionProfile;
 use App\OutboxStore;
 use App\ProviderRegistry;
 use App\SignedEvent;
@@ -69,7 +70,7 @@ class IntegrationTest extends TestCase
         $payload = DB::table('webhook_events')->value('payload');
         $this->assertStringNotContainsString('private-reference', $payload);
         $this->assertSame(['reference' => 'private-reference'], decrypt($payload));
-        $this->artisan('foundation:dispatch')->assertSuccessful();
+        $this->artisan(ExecutionProfile::shared() ? 'foundation:tick' : 'foundation:dispatch')->assertSuccessful();
         $this->assertDatabaseHas('webhook_events', ['state' => 'quarantined']);
         $this->assertDatabaseHas('audit_events', ['action' => 'webhook.quarantined']);
     }
@@ -85,7 +86,7 @@ class IntegrationTest extends TestCase
         config(['foundation.consumers' => ['verify' => ['class' => EventConsumer::class, 'permission' => 'quotes.verify']]]);
         DB::transaction(fn () => app(OutboxStore::class)->enqueue('unique', 'verify', '42', ['actor_id' => $sales->id], now()));
         $accounts->change($owner, 'assign', 'sales_executive', $sales->id, false);
-        $this->artisan('foundation:dispatch')->assertSuccessful();
+        $this->artisan(ExecutionProfile::shared() ? 'foundation:tick' : 'foundation:dispatch')->assertSuccessful();
         $this->assertSame(0, $sink->calls);
         $this->assertDatabaseHas('outbox_events', ['state' => 'failed']);
         $this->assertDatabaseHas('audit_events', ['action' => 'delivery.denied']);
@@ -94,8 +95,15 @@ class IntegrationTest extends TestCase
     public function test_scheduler_sweeps_only_expired_records(): void
     {
         $commands = collect(app(Schedule::class)->events())->pluck('command')->implode(' ');
-        $this->assertStringContainsString('foundation:cleanup', $commands);
-        $this->assertStringContainsString('foundation:dispatch', $commands);
+        if (ExecutionProfile::shared()) {
+            $this->assertStringContainsString('foundation:tick', $commands);
+            $this->assertStringNotContainsString('foundation:dispatch', $commands);
+            $this->assertStringNotContainsString('queue:work', $commands);
+            $this->assertSame('*/15 * * * *', collect(app(Schedule::class)->events())->first()->expression);
+        } else {
+            $this->assertStringContainsString('foundation:cleanup', $commands);
+            $this->assertStringContainsString('foundation:dispatch', $commands);
+        }
         foreach ([-1, 1] as $minutes) {
             DB::table('verification_challenges')->insert(['id' => Str::uuid(), 'purpose' => 'reset', 'context_digest' => Str::random(64), 'proof_digest' => Str::random(64), 'expires_at' => now()->addMinutes($minutes)]);
         }
@@ -128,14 +136,15 @@ class IntegrationTest extends TestCase
         $sink = $this->consumer();
         config(['foundation.consumers' => ['notice' => ['class' => EventConsumer::class]]]);
         DB::transaction(fn () => app(OutboxStore::class)->enqueue('unique', 'notice', '42', [], now()));
+        config(['foundation.execution_mode' => 'worker']);
         $dispatcher = app(DispatchOutbox::class);
         $this->assertSame(1, $dispatcher->run());
         $this->assertDatabaseHas('outbox_events', ['state' => 'pending']);
         $this->assertSame(0, $dispatcher->run());
         $this->travel(61)->seconds();
-        $this->assertSame(1,$dispatcher->run());
-        $this->assertDatabaseHas('outbox_events',['state' => 'sent']);
-        $this->assertSame(0,$dispatcher->run());
-        $this->assertSame(2,$sink->calls);
+        $this->assertSame(1, $dispatcher->run());
+        $this->assertDatabaseHas('outbox_events', ['state' => 'sent']);
+        $this->assertSame(0, $dispatcher->run());
+        $this->assertSame(2, $sink->calls);
     }
 }

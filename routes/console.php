@@ -1,6 +1,8 @@
 <?php
 
 use App\DispatchOutbox;
+use App\ExecutionProfile;
+use App\FoundationTick;
 use App\IdentityGateway;
 use App\ReleaseReadiness;
 use App\StaffAccounts;
@@ -10,6 +12,9 @@ use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('foundation:preflight', function (ReleaseReadiness $checks) {
     $issues = $checks->issues();
+    if (ExecutionProfile::shared() && ! ExecutionProfile::supportsWatchdog()) {
+        $issues[] = 'CLI PCNTL watchdog';
+    }
     foreach ($issues as $label) {
         $this->error('Pending: '.$label);
     }
@@ -44,6 +49,24 @@ Artisan::command('foundation:cleanup', function () {
         DB::table($table)->where('expires_at', '<=', now())->delete();
     }
 });
+Artisan::command('foundation:tick', function (FoundationTick $tick) {
+    if (! $tick->run()) {
+        $this->error('C1 tick was blocked or failed. Review scheduler health.');
+
+        return 1;
+    }
+    $this->info('C1 tick completed.');
+
+    return 0;
+});
+if (! ExecutionProfile::valid()) {
+    return;
+}
+if (ExecutionProfile::shared()) {
+    Schedule::command('foundation:tick')->everyFifteenMinutes();
+
+    return;
+}
 if (config('foundation.bounded_worker')) {
     Schedule::command('queue:work database --stop-when-empty --max-time=45 --max-jobs=50 --timeout=45 --tries=3')->everyMinute()->withoutOverlapping(5);
 }

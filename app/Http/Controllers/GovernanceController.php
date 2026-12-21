@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Audit;
+use App\ExecutionProfile;
+use App\FoundationHealth;
 use App\ProviderRegistry;
 use App\SettingVersionStore;
 use App\StaffAccess;
@@ -96,6 +98,15 @@ class GovernanceController extends Controller
         $data = $r->validate(['code' => 'required|string', 'enabled' => 'required|boolean', 'version' => 'required|integer|min:0']);
 
         return ['version' => $registry->configure($r->user('staff'), $data['code'], $r->boolean('enabled'), (int) $data['version'])];
+    }
+
+    public function health(Request $r, FoundationHealth $health): array
+    {
+        $actor = $this->authorizeAction($r, 'audit.security');
+        abort_unless(ExecutionProfile::shared(), 404);
+        Audit::record($actor, 'operations.view', 'foundation', 'shared_cron');
+
+        return $health->snapshot();
     }
 
     public function audit(Request $r): array

@@ -32,6 +32,9 @@ final class ReleaseReadiness
             || empty($db['database']) || empty($db['password']) || empty($db['username']) || strtolower($db['username']) === 'root') {
             $issues[] = 'dedicated MariaDB configuration';
         }
+        if (! ExecutionProfile::valid()) {
+            $issues[] = 'execution profile';
+        }
         if (config('foundation.bounded_worker') !== false) {
             $issues[] = 'bounded worker incompatible with this release target';
         }
