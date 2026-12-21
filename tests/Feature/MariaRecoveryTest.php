@@ -20,7 +20,7 @@ class MariaRecoveryTest extends TestCase
     private function child(string $code): Process
     {
         $boot = <<<'PHP'
- require 'vendor/autoload.php';
+ require 'tests/bootstrap.php';
  $app=require 'bootstrap/app.php';
  $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
  Tests\TestDatabaseGuard::check($app, child: true);

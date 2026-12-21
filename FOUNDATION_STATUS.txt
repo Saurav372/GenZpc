@@ -1,6 +1,6 @@
 GenZpc Phase C1 Foundation | 21 Dec 2026
-Option 2 local verification after 6dbc919
-- Both profiles passed 80 tests each on SQLite in memory with fake delivery. Worker had 635 assertions and shared_cron had 691. The same two MariaDB tests were skipped in each run. Current MariaDB, deployment and live provider acceptance remain open. C2 has not started.
+Option 2 local verification after 9a27b4a
+- In a clean checkout without .env or .env.testing, both profiles passed 81 tests each on SQLite in memory with fake delivery. Worker had 642 assertions and shared_cron had 698. The same two MariaDB tests were skipped in each run. Current MariaDB, deployment and live provider acceptance remain open. C2 has not started.
 - The current nine migrations include the two shared cron operations tables. Earlier results below refer to the previous eight-migration build.
 
 Historical baseline
@@ -15,7 +15,8 @@ Verification
 - Blade pages were rendered in feature tests and their JavaScript syntax checked. Browser and live network acceptance remain outstanding.
 
 Current test safeguards
-- Run php vendor/bin/phpunit serially with uncached testing configuration and the release flag off. The default database is SQLite :memory:. Repeat with FOUNDATION_EXECUTION_MODE=shared_cron. Keep test delivery isolated.
+- PHPUnit and the MariaDB recovery children load tests/bootstrap.php for a fixed, public test key. Do not copy this key into any .env file. The application and ordinary Artisan commands still require independent configuration.
+- Run php vendor/bin/phpunit serially with uncached testing configuration and the release flag off. The default database is SQLite :memory:. Repeat with FOUNDATION_EXECUTION_MODE=shared_cron. Keep test delivery isolated. Run php vendor/bin/phpunit tests/Feature/TestDatabaseGuardTest.php with the same SQLite settings to check simulated MariaDB identities without opening a MariaDB connection.
 - MariaDB tests rebuild tables. Use a separate test checkout with development dependencies and a non-root account restricted to one disposable database. Never run against staging or production. No alternate queue, cache, session or database URLs, sockets or split connections.
 - Only localhost or 127.0.0.1 with genz_c1_test or genzpc_c1_test is supported. The prefixed target requires the dedicated genzpc_c1_test_runner account. Verify its grants independently before testing.
 - In the test process environment only, set the normal DB_* connection variables with DB_CONNECTION=mariadb, C1_TEST_REBUILD_DATABASE equal to the exact disposable database name and C1_TEST_SERVER_HOSTNAME equal to the independently verified MariaDB @@hostname. Keep these opt-ins out of deployed configuration. Parent and child processes check the selected database, server, engine and account before test work.
