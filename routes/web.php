@@ -44,4 +44,4 @@ Route::domain(config('foundation.customer'))->prefix('account')->group(function 
     });
     Route::get('profile', [CustomerController::class, 'profile'])->middleware(AuthenticatedSession::class);
 });
-Route::get('/',fn () => view('welcome'));
+Route::view('/', 'welcome')->domain(config('foundation.customer'));

@@ -26,6 +26,7 @@ class CustomerController extends Controller
     {
         $purpose = $r->validate(['claim' => 'sometimes|string|max:64', 'purpose' => 'required|in:register,reset,mobile,link_mobile,backup,backup_proof,replacement,google'])['purpose'];
         if ($purpose === 'google') {
+            abort_unless(app()->bound(IdentityGateway::class), 503);
             $r->session()->put('google_expires', now()->addMinutes(5)->timestamp);
             $nonce = Str::random(48);
             $r->session()->put('google_nonce', $nonce);
@@ -33,6 +34,7 @@ class CustomerController extends Controller
             return ['nonce' => $nonce];
         }
         $mobile = in_array($purpose, ['mobile', 'link_mobile'], true);
+        abort_if($mobile && ! app()->bound('foundation.whatsapp'), 503);
         $address = strtolower($r->validate(['destination' => $mobile ? self::Mobile : 'required|email|max:255'])['destination']);
         $context = '';
         $eligible = true;
@@ -133,6 +135,7 @@ class CustomerController extends Controller
 
     public function mobile(Request $r): array
     {
+        abort_unless(app()->bound('foundation.whatsapp'), 503);
         $number = $r->validate(['mobile' => self::Mobile])['mobile'];
         $identity = DB::table('login_identities')->where(['provider' => 'mobile', 'subject' => $number])->first();
         $this->verify($r, 'mobile', $number, (string) ($identity->id ?? ''));
@@ -164,6 +167,7 @@ class CustomerController extends Controller
         $data = $r->validate(['kind' => 'required|in:mobile,backup,google', 'password' => 'required|string|max:72']);
         $user = $r->user();
         $kind = $data['kind'];
+        abort_if($kind === 'mobile' && ! app()->bound('foundation.whatsapp'), 503);
         abort_unless(Hash::check($data['password'], $user->password), 403);
         if ($kind === 'google') {
             $address = $this->googleSubject($r);

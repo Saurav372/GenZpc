@@ -1,11 +1,28 @@
 <?php
 
 use App\DispatchOutbox;
+use App\IdentityGateway;
+use App\ReleaseReadiness;
 use App\StaffAccounts;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 
+Artisan::command('foundation:preflight', function (ReleaseReadiness $checks) {
+    $issues = $checks->issues();
+    foreach ($issues as $label) {
+        $this->error('Pending: '.$label);
+    }
+    foreach ([IdentityGateway::class => 'Google', 'foundation.whatsapp' => 'WhatsApp'] as $adapter => $label) {
+        if (! app()->bound($adapter)) {
+            $this->warn($label.' adapter unavailable.');
+        }
+    }
+    $this->info(config('foundation.enabled') === true ? 'HTTP release flag on.' : 'HTTP release flag off.');
+    $this->info('Static configuration only. Host and provider acceptance still required.');
+
+    return $issues === [] ? 0 : 1;
+});
 Artisan::command('staff:bootstrap {email} {name}', function (StaffAccounts $accounts) {
     if (! $this->input->isInteractive() || ! $this->confirm('Enroll the first Super Admin?')) {
         return 1;

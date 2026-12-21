@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Audit;
 use App\CloudflareAccessVerifier;
+use App\ReleaseReadiness;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,9 +16,12 @@ class Surface
         $host = $r->getHost();
         $staff = $host === config('foundation.staff');
         if (! $staff && $host !== config('foundation.customer') && $host !== config('foundation.api')) {
-            return $next($r);
+            return response('', 404, ['Cache-Control' => 'no-store']);
         }
         abort_unless($r->isSecure() && count(array_unique([config('foundation.staff'), config('foundation.customer'), config('foundation.api')])) === 3, 403);
+        if (! (app()->runningInConsole() && app()->runningUnitTests()) && (config('foundation.enabled') !== true || app(ReleaseReadiness::class)->issues() !== [])) {
+            return response('Service unavailable', 503, ['Cache-Control' => 'no-store', 'X-Robots-Tag' => 'noindex']);
+        }
         $r->headers->set('Accept', 'application/json');
         if ($staff) {
             $claims = app(CloudflareAccessVerifier::class)->verify((string) $r->header('Cf-Access-Jwt-Assertion'), config('foundation.issuer'), config('foundation.audience'));

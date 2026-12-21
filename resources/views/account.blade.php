@@ -6,7 +6,9 @@
 <option value="login">Sign in with email</option>
 <option value="register">Create an account</option>
 <option value="reset">Reset password</option>
+@if(app()->bound('foundation.whatsapp'))
 <option value="mobile">Sign in with linked WhatsApp</option>
+@endif
 </select></label>
 <label hidden>Name<input disabled name="name" autocomplete="name" required></label>
 <label>Email<input type="email" name="email" autocomplete="email" required></label>
@@ -40,7 +42,7 @@
 <details>
 <summary>Sign-in methods and recovery codes</summary>
 <label>Current password<input id="current" type="password" autocomplete="current-password"></label>
-<label>Link a verified contact<select id="link-kind"><option value="mobile">WhatsApp number (+91)</option><option value="backup">Backup email</option></select></label>
+<label>Link a verified contact<select id="link-kind">@if(app()->bound('foundation.whatsapp'))<option value="mobile">WhatsApp number (+91)</option>@endif<option value="backup">Backup email</option></select></label>
 <label>Number or email<input id="destination"></label>
 <button id="link-send" class="secondary">Send verification code</button>
 <label>Verification code<input id="link-code" autocomplete="one-time-code"></label>
@@ -78,7 +80,7 @@ function profile(data){
  field('account-id').textContent='Account reference '+data.id;
  field('profile').hidden=false;
  field('greeting').textContent='Signed in as '+data.name;
- field('verified').textContent=data.contacts_verified?'Email and mobile verified.':'Verify your mobile before booking.';
+ field('verified').textContent=data.contacts_verified?'Email and mobile verified.':@json(app()->bound('foundation.whatsapp') ? 'Verify your mobile before booking.' : 'Email verified.');
 }
 form.onsubmit=event=>{
  event.preventDefault();
