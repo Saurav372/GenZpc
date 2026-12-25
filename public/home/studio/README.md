@@ -15,7 +15,7 @@ studio.html runs in an isolated iframe. Its classic scripts share a scene inside
 
 Check empty, AMD and Intel builds, both GPU sizes, no PSU, and repeated open/close before release. Confirm the order total is unchanged. Model choice and clearance warnings are approximate. Optional effects are local to the dialog.
 
-Catalog mapping uses Socket, Modules or Kit configuration, Capacity, Fan count or Fans, Type and Radiator size, and Wattage or Power when available. The bridge transmits display names and a derived visual profile only. Missing fields use approximate name matching. Validate with node tests/Studio/bridge.cjs. No fit guarantee is implied.
+Studio reads the same category attributes and variant specs as the builder. Socket, Capacity (GB), Output (W) and cooler Type come from the existing catalog. Optional Modules, Fan count, Radiator size (mm), RGB and Lighting attributes take precedence over names. Fan diameter alone does not determine radiator length. Missing values can produce representative models. Studio does not perform compatibility validation.
 
 ## Before merging
 

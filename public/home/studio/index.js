@@ -52,16 +52,29 @@
         ) ? 'intel' : 'amd';
         const ram = read(2, 'Modules', 'Kit configuration') || snapshot[2];
         const video = read(4, 'Fan count', 'Fans') || snapshot[4];
-        const cooler = [read(5, 'Type'), read(5, 'Radiator size')].join(' ').trim() || snapshot[5];
+        const coolingType = read(5, 'Type', 'Cooler type');
+        const radiator = read(5, 'Radiator size (mm)', 'Radiator size');
+        const fanCount = read(5, 'Fan count', 'Fans');
+        const cooler = radiator || (fanCount && /aio|liquid/i.test(coolingType)
+            ? (Number(fanCount) === 3 ? '360' : '240') : snapshot[5]);
+        const gb = read(3, 'Capacity (GB)');
+        const storage = gb ? (/^[0-9.]+$/.test(gb) ? gb + ' GB' : gb) : read(3, 'Capacity') || snapshot[3];
+        const output = read(6, 'Output (W)', 'Wattage', 'Power') || snapshot[6];
+        function rgb(slot) {
+            const value = read(slot, 'RGB', 'Lighting', 'ARGB');
+            if (/^(no|off|none|false|0|non[- ]?rgb)$/i.test(value)) return false;
+            return value ? /rgb|^(yes|true|on|1)$/i.test(value) : /rgb/i.test(snapshot[slot]);
+        }
         const model = {
             modules: Number(ram.match(/^\s*([124])$|\b([124])\s*(?:[x×]|modules?|sticks?)/i)?.[0]?.trim()[0] || 2),
             fans: /triple|three.fan|^3\b|3.fan/i.test(video) ? 3 :
-                /dual|two.fan|^2\b|2.fan|5060/i.test(video) ? 2 : 3,
-            cooler: /\bair\b/i.test(cooler) ? 1 : /360|420|triple/i.test(cooler) ? 3 :
-                /aio|liquid|240|280/i.test(cooler) ? 2 : 1,
-            capacity: (read(3, 'Capacity') || snapshot[3]).match(/\d+(?:\.\d+)?\s*(?:TB|GB)/i)?.[0] || 'SSD',
-            watts: (read(6, 'Wattage', 'Power') || snapshot[6]).match(/\b\d{3,4}(?=\s*W\b)/i)?.[0] ||
-                (read(6, 'Wattage', 'Power') || snapshot[6]).match(/\b\d{3,4}\b/)?.[0] || 'PSU'
+                /dual|two.fan|^2\b|2.fan/i.test(video) ? 2 : 3,
+            ramRGB: rgb(2), gpuRGB: rgb(4),
+            cooler: /\bair\b/i.test(coolingType || cooler) ? 1 : /360|420|triple/i.test(cooler) ? 3 :
+                /aio|liquid|240|280/i.test(coolingType + ' ' + cooler) ? 2 : 1,
+            capacity: storage.match(/\d+(?:\.\d+)?\s*(?:TB|GB)/i)?.[0] || 'SSD',
+            watts: output.match(/\b\d{3,4}(?=\s*W\b)/i)?.[0] ||
+                output.match(/\b\d{3,4}\b/)?.[0] || 'PSU'
         };
         return {snapshot, platform, model};
     }
@@ -131,3 +144,4 @@
 
     window.GenZPCStudio = Object.freeze({ open, mount });
 })();
+

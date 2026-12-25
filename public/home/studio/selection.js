@@ -13,7 +13,7 @@ function displayParts(rows) {
  selected=!!mb;installed=!!cpu;
  if(cpu && changed(0))engrave(cpu.slice(0,44));
  $('memory').value=!ram?'0':profile.modules?String(profile.modules):/4\s*[x×]/i.test(ram)?'4':/1\s*[x×]/i.test(ram)?'1':'2';
- $('led').value=/rgb/i.test(ram)?'RGB':'Off';
+ $('led').value=(profile.ramRGB ?? /rgb/i.test(ram))?'RGB':'Off';
  option('disk',ssd?(profile.capacity||ssd.match(/\d+(?:\.\d+)?\s*(?:TB|GB)/i)?.[0]||'SSD'):'');
  if(changed(3))nvLabel();
  option('watts',powerUnit?(profile.watts||powerUnit.match(/\d{3,4}/)?.[0]||'PSU'):'');
@@ -21,7 +21,7 @@ function displayParts(rows) {
  if(changed(2))ramUpdate();
  if(changed(4))selectGPU(!video?0:profile.fans||(/dual|two.fan|2.fan|5060/i.test(video)?2:3));
  if(changed(5))setCool(!fan?0:profile.cooler||(/360|420|triple/i.test(fan)?3:/aio|liquid|240|280/i.test(fan)?2:1));
- selected=!!mb;glow=/rgb/i.test(video);
+ selected=!!mb;glow=profile.gpuRGB ?? /rgb/i.test(video);
  $('rgbGpu').setAttribute('aria-pressed',glow);
  $('frontfans').value='0';$('topfans').value='0';
  for(const key of ['support','rings','rearFan','hub'])$(key).checked=false;
@@ -59,3 +59,4 @@ window.addEventListener('message',event=>{
 },{once:false});
 ren.domElement.addEventListener?.('webglcontextlost',()=>parent.postMessage('genzpc-scene-failed','*'));
 parent.postMessage('genzpc-scene-ready','*');
+
