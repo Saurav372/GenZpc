@@ -1,5 +1,11 @@
 // Public interface. Only display fields and model hints cross the iframe boundary.
 (() => {
+    const previews = new Set();
+    let inspections = 0;
+    function changeInspections(delta) {
+        inspections += delta;
+        previews.forEach(sync => sync());
+    }
     const base = document.currentScript.src;
     // This viewer receives display strings and visual settings. It cannot mutate cart or quote state.
     function open(parts) {
@@ -29,10 +35,12 @@
             clearTimeout(timeout);
             window.removeEventListener('message', ready);
             viewer.remove();
+            changeInspections(-1);
         };
         viewer.append(close, status, frame);
         document.body.append(viewer);
         viewer.showModal();
+        changeInspections(1);
     }
 
     function describe(parts) {
@@ -84,6 +92,19 @@
         const state = {motion: !matchMedia('(prefers-reduced-motion: reduce)').matches, xray: false};
         const origin = location.protocol === 'file:' ? '*' : location.origin;
         let frame, platform, model, latest, timer, ready = false;
+        let visible = true;
+        function syncVisibility() {
+            send({paused: !visible || inspections > 0});
+        }
+        const observer = typeof IntersectionObserver === 'function'
+            ? new IntersectionObserver(entries => {
+                const next = entries[entries.length - 1].isIntersecting;
+                if (visible === next) return;
+                visible = next;
+                syncVisibility();
+            }) : null;
+        observer?.observe(host);
+        previews.add(syncVisibility);
         function send(data) {
             if (ready) frame.contentWindow.postMessage(data, origin);
         }
@@ -93,11 +114,15 @@
             if (event.data !== 'genzpc-scene-ready') return;
             clearTimeout(timer);
             ready = true;
+            if (!visible || inspections) syncVisibility();
             send({settings: state});
             send({model});
             send(latest);
         }
         function destroy() {
+            ready = false;
+            observer?.disconnect();
+            previews.delete(syncVisibility);
             clearTimeout(timer);
             window.removeEventListener('message', receive);
             frame?.remove();

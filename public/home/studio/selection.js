@@ -40,6 +40,10 @@ function displayParts(rows) {
 }
 window.addEventListener('message',event=>{
  if(event.source!==parent || event.origin!==location.origin)return;
+ if(inlineView && typeof event.data?.paused==='boolean'){
+   setPaused(event.data.paused);
+   return;
+ }
  if(event.data?.model){profile=event.data.model;return;}
  if(inlineView && event.data?.settings){
    reduced=!event.data.settings.motion;

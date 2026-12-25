@@ -1,10 +1,20 @@
 const assert=require('assert');
 let callback, frame, messages=[];
 global.location=new URL('https://example.org');
-global.window={addEventListener(k,f){callback=f},removeEventListener(){callback=null}};
+const listeners = new Set();
+global.window={
+    addEventListener(k,f){listeners.add(f); callback ??= f;},
+    removeEventListener(k,f){listeners.delete(f); if(callback===f)callback=null;}
+};
 global.document={currentScript:{src:'https://example.org/home/studio/index.js'},querySelectorAll:()=>[],createElement:()=>({style:{},contentWindow:{postMessage:data=>messages.push(data)},remove(){}})};
 global.matchMedia=()=>({matches:false});
 require('../../public/home/studio/index.js');
+let observe, disconnected=false;
+global.IntersectionObserver=class {
+    constructor(fn){ observe=fn; }
+    observe(){}
+    disconnect(){ disconnected=true; }
+};
 let failed=false;
 const update=window.GenZPCStudio.mount({replaceChildren(f){frame=f}},()=>failed=true);
 const parts=Array(8).fill(null);
@@ -52,8 +62,29 @@ assert.equal(messages.at(-2).model.cooler, 2);
 parts[5].specs = {Type:'AIO','Fan count':3};
 update(parts);
 assert.equal(messages.at(-2).model.cooler, 3);
+observe([{isIntersecting:false}]);
+assert.equal(messages.at(-1).paused,true);
+parts[0]={name:'Ryzen'};
+update(parts);
+ready();
+assert.equal(messages.at(-4).paused,true);
+assert.equal(messages.at(-1)[0],'Ryzen');
+observe([{isIntersecting:true}]);
+assert.equal(messages.at(-1).paused,false);
+let modal;
+document.body={append(el){modal=el;}};
+document.createElement=()=>({style:{},append(){},showModal(){},remove(){}});
+window.GenZPCStudio.open(parts);
+assert.equal(messages.at(-1).paused,true);
+observe([{isIntersecting:false}]);
+modal.onclose();
+assert.equal(messages.at(-1).paused,true);
+observe([{isIntersecting:true}]);
+assert.equal(messages.at(-1).paused,false);
 assert(!failed);
 update.destroy();
 assert(!callback);
+assert(disconnected);
+assert.equal(listeners.size,0);
 console.log('Bridge PASS');
 

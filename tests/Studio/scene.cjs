@@ -27,7 +27,7 @@ function load(platform, mobile, reduced) {
         location: { search: '?' + platform, hash: mobile ? '#inline' : '', origin },
         innerWidth: mobile ? 360 : 1280, innerHeight: mobile ? 320 : 800,
         matchMedia: () => ({matches: reduced}),
-        requestAnimationFrame() {}, addEventListener(name, fn) { events[name] = fn; },
+        requestAnimationFrame() {return 1;}, cancelAnimationFrame() {}, addEventListener(name, fn) { events[name] = fn; },
         Option: class { constructor(label, value) { this.value = value; } },
         document: {
             body: { style: {}, append() {}, classList: { add() {} } },
@@ -64,6 +64,10 @@ for (const platform of ['amd','intel']) {
             function step(count = 1) {
                 while (count--) run('frame(' + (time += 50) + ')');
             }
+            send({paused:true});
+            assert.equal(run('paused'),mobile);
+            send({paused:false});
+            assert.equal(run('paused'),false);
             send(empty);
             step();
             assert.ok(run('!installed && !pcb.visible && !psu.visible && !drive.visible && !gpu.visible'));
@@ -71,6 +75,7 @@ for (const platform of ['amd','intel']) {
             step();
             assert.ok(run('installed && board.visible && drive.visible && psu.visible && gpu.visible && cards[2].visible'));
             assert.equal(run('modules.filter(m=>m.visible).length'), 2);
+            assert.equal(run('checkAt === 0'),mobile);
             assert.ok(run('cam.aspect > 0 && Number.isFinite(cam.aspect)'));
             for (const n of [2,3]) {
                 rows[4] = n + ' fan RGB';
