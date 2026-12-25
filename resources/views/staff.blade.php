@@ -10,6 +10,7 @@
 </form>
 <section hidden id="session">
 <p>Staff identity and second factor verified.</p>
+<p><a href="/admin">Manage catalogue and inventory</a></p>
 <p id="warning" role="alert" hidden>Your session expires in less than two minutes.</p>
 <button id="continue">Stay signed in</button>
 @if(\App\ExecutionProfile::shared())

@@ -3,9 +3,11 @@
 namespace App;
 
 use App\Models\AdminUser;
+use App\Models\BuildRecord;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -19,6 +21,10 @@ final class Sessions
     public function start(Request $r, AdminUser|User $user): void
     {
         $staff = $user instanceof AdminUser;
+        if (! $staff && $r->cookie('__Host-shop')) {
+            BuildRecord::mergeGuest($r->cookie('__Host-shop'), $user->id);
+            Cookie::queue('__Host-shop', '', -1, '/', null, true, true, false, 'lax');
+        }
         $r->session()->invalidate();
         Auth::guard($staff ? 'staff' : 'web')->login($user);
         $r->session()->regenerateToken();

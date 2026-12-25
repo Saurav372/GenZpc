@@ -1,6 +1,7 @@
 @extends('access')
 @section('title','Your account')
 @section('content')
+<p><a href="/#bag">Cart, wishlist and saved builds</a></p>
 <form id="signin">
 <label>Account access<select id="mode">
 <option value="login">Sign in with email</option>

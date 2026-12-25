@@ -1,6 +1,15 @@
 <?php
 
 return [
+    'google' => ['client_id' => env('GOOGLE_WEB_CLIENT_ID')],
+    'whatsapp' => [
+        'phone' => env('WHATSAPP_PHONE_NUMBER_ID'),
+        'version' => env('WHATSAPP_GRAPH_VERSION'),
+        'token' => env('WHATSAPP_ACCESS_TOKEN'),
+        'otp' => env('WHATSAPP_OTP_TEMPLATE'),
+        'notice' => env('WHATSAPP_NOTICE_TEMPLATE'),
+        'language' => env('WHATSAPP_TEMPLATE_LANGUAGE'),
+    ],
 
     /*
     |--------------------------------------------------------------------------

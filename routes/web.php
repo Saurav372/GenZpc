@@ -1,8 +1,12 @@
 <?php
 
+use App\Http\Controllers\BuildController;
+use App\Http\Controllers\CatalogueAdminController;
+use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\GovernanceController;
 use App\Http\Controllers\StaffController;
+use App\Http\Controllers\StorefrontInboxController;
 use App\Http\Middleware\AuthenticatedSession;
 use App\Recovery;
 use App\Sessions;
@@ -13,6 +17,9 @@ Route::domain(config('foundation.staff'))->prefix('staff')->group(function () {
     Route::get('csrf', fn () => ['csrf' => csrf_token()]);
     Route::post('login', [StaffController::class, 'login'])->middleware('throttle:8,1');
     Route::middleware(AuthenticatedSession::class)->group(function () {
+        Route::get('catalogue', [CatalogueAdminController::class, 'index']);
+        Route::get('catalogue/images/{name}', [CatalogueAdminController::class, 'image'])->where('name', '[a-f0-9-]{36}\.webp');
+        Route::post('catalogue/{operation}', [CatalogueAdminController::class, 'change']);
         Route::get('session', [StaffController::class, 'status']);
         Route::post('activity', [StaffController::class, 'status']);
         Route::post('logout', [Sessions::class, 'end']);
@@ -45,4 +52,21 @@ Route::domain(config('foundation.customer'))->prefix('account')->group(function 
     });
     Route::get('profile', [CustomerController::class, 'profile'])->middleware(AuthenticatedSession::class);
 });
-Route::view('/', 'welcome')->domain(config('foundation.customer'));
+Route::domain(config('foundation.customer'))->controller(CatalogueController::class)->group(function () {
+    Route::get('/', 'index');
+    Route::middleware('throttle:80,1')->group(function () {
+        Route::match(['get', 'post'], 'shopping', [BuildController::class, 'lists']);
+        Route::post('builds', [BuildController::class, 'save']);
+        Route::post('builds/{id}/decision', [BuildController::class, 'decide'])->whereNumber('id');
+        Route::get('quotes/{reference}/pdf', [BuildController::class, 'pdf'])->whereUuid('reference');
+        Route::get('quotes/{reference}', [BuildController::class, 'shared'])->whereUuid('reference');
+    });
+    Route::post('build-inquiries', [StorefrontInboxController::class, 'inquiry'])->middleware('throttle:5,1');
+    Route::post('newsletter', [StorefrontInboxController::class, 'subscribe'])->middleware('throttle:5,1');
+    Route::get('catalogue.xml', 'feed');
+    Route::get('products/{variant}', 'index')->whereNumber('variant');
+    Route::get('images/{name}', 'image')->where('name', '[a-f0-9-]{36}\.webp');
+    Route::post('restock/{variant}', 'subscribe')->whereNumber('variant')->middleware('throttle:8,1');
+    Route::match(['get', 'post'], 'unsubscribe/{id}', 'unsubscribe')->whereNumber('id')->name('restock.stop');
+    Route::post('reviews/{product}', 'review')->whereNumber('product')->middleware([AuthenticatedSession::class, 'throttle:5,1']);
+});

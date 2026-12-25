@@ -22,6 +22,7 @@ class Surface
         if (! (app()->runningInConsole() && app()->runningUnitTests()) && (config('foundation.enabled') !== true || app(ReleaseReadiness::class)->issues() !== [])) {
             return response('Service unavailable', 503, ['Cache-Control' => 'no-store', 'X-Robots-Tag' => 'noindex']);
         }
+        abort_if($r->is('filament/*') || (! $staff && $r->is('livewire-*/*', 'livewire/*')), 404);
         $r->headers->set('Accept', 'application/json');
         if ($staff) {
             $claims = app(CloudflareAccessVerifier::class)->verify((string) $r->header('Cf-Access-Jwt-Assertion'), config('foundation.issuer'), config('foundation.audience'));

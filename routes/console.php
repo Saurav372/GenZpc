@@ -4,6 +4,7 @@ use App\DispatchOutbox;
 use App\ExecutionProfile;
 use App\FoundationTick;
 use App\IdentityGateway;
+use App\Models\BuildRecord;
 use App\ReleaseReadiness;
 use App\StaffAccounts;
 use Illuminate\Support\Facades\Artisan;
@@ -45,6 +46,7 @@ Artisan::command('foundation:dispatch', function (DispatchOutbox $dispatcher) {
     $this->info((string) $dispatcher->run());
 });
 Artisan::command('foundation:cleanup', function () {
+    BuildRecord::expireGuests();
     foreach (['admin_sessions', 'customer_sessions', 'verification_challenges'] as $table) {
         DB::table($table)->where('expires_at', '<=', now())->delete();
     }

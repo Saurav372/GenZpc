@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\PanelSession;
 use App\Http\Middleware\Surface;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(Surface::class);
+        $middleware->web(append: [PanelSession::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (Throwable $e, Request $r) {

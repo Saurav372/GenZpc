@@ -162,6 +162,7 @@ class FoundationTick
         if (DB::table('foundation_ticks')->where('cleanup_at', '>', now()->subHour())->exists()) {
             return;
         }
+        Models\BuildRecord::expireGuests();
         foreach (['admin_sessions', 'customer_sessions', 'verification_challenges'] as $table) {
             $ids = DB::table($table)->where('expires_at', '<=', now())->limit(500)->pluck('id');
             DB::table($table)->whereIn('id', $ids)->where('expires_at', '<=', now())->delete();

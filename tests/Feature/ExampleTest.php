@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
+    use RefreshDatabase;
+
     /**
      * A basic test example.
      */
@@ -14,6 +16,6 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('https://genzpc.com/');
 
-        $response->assertOk()->assertSee('Coming soon')->assertSee('GenZpc')->assertDontSee('Laravel');
+        $response->assertOk()->assertSee('Shop components')->assertSee('BUILT FOR')->assertSee('GENZPC.')->assertSee('/home/tower.png')->assertDontSee('Laravel');
     }
 }

@@ -1,3 +1,11 @@
+# GenZpc
+
+**[Start here on a new computer](START-HERE.md)** for Git setup, offline previews, local development, testing, and the C3 handoff.
+
+Open `GenZpc-builder.html` or `GenZpc-preview.html` from your local checkout. Keep the `public` directory alongside these files. The Laravel application uses separate host and release controls.
+
+## Laravel framework reference
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">
