@@ -16,3 +16,18 @@ studio.html runs in an isolated iframe. Its classic scripts share a scene inside
 Check empty, AMD and Intel builds, both GPU sizes, no PSU, and repeated open/close before release. Confirm the order total is unchanged. Model choice and clearance warnings are approximate. Optional effects are local to the dialog.
 
 Catalog mapping uses Socket, Modules or Kit configuration, Capacity, Fan count or Fans, Type and Radiator size, and Wattage or Power when available. The bridge transmits display names and a derived visual profile only. Missing fields use approximate name matching. Validate with node tests/Studio/bridge.cjs. No fit guarantee is implied.
+
+## Before merging
+
+Run `npm run test:studio` from the repository root using Node 22 or newer. This runs the selection bridge and scene tests against the bundled Three.js scripts. It uses a simulated DOM and renderer. It checks geometry and state without measuring WebGL performance or pixel output.
+
+### Browser review on the storefront
+
+- [ ] Open the builder at 360 px and desktop widths. Check the preview loads without a blank frame, controls fit, and the disclaimer is readable.
+- [ ] Select parts while the viewer loads. Switch AMD to Intel and back. Check the latest configuration and processor label appear without waiting for animations.
+- [ ] Switch 240 mm and 360 mm AIO. Top should show fins. X-ray should reveal two or three fans. Return to Side and turn X-ray off to restore covers.
+- [ ] Install and remove the GPU and PSU. Inspect Rear for ports and slot covers.
+- [ ] Rotate, zoom and toggle motion. Confirm the page stays scrollable on a phone and selection preserves scroll position.
+- [ ] Compare the selected items and total before and after opening and closing the dialog. Revisit the builder and restore a saved build.
+- [ ] Disable WebGL and verify the fallback appears while part selection remains available.
+- [ ] Run the Laravel regression suite in a configured test environment before merging.

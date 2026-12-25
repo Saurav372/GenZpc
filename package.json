@@ -4,7 +4,8 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "test:studio": "node tests/Studio/bridge.cjs && node --test tests/Studio/scene.cjs"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
@@ -17,3 +18,4 @@
         "@laravel/multiplex": "^0.4.1"
     }
 }
+
