@@ -36,5 +36,10 @@ $('front').onclick=()=>go(Math.PI/2,.04,1.09);$('side').onclick=()=>go(0,.02,1.0
 $('vent').onclick=()=>go(-.96,.37,1.14);$('exhaust').onclick=()=>go(.99,.38,1.14);$('back').onclick=()=>go(-Math.PI/2,.04,1);
 function panelState(v){opening=v;$('open').textContent=v?'Close glass':'Open glass'}
 $('open').onclick=()=>{panelState(!opening);go(.52,.19,opening?.82:1)}
+$('xrayToggle').onclick=()=>{
+ xray=!xray;
+ $('xrayToggle').setAttribute('aria-pressed',xray);
+};
 $('reset').onclick=()=>{panelState(false);go(.57,.27,1)}
 let c=ren.domElement;c.onpointerdown=e=>{stopAction();pause();drag=[e.clientX,e.clientY,a,b];c.setPointerCapture(e.pointerId)};c.onlostpointercapture=()=>drag=null;c.onpointermove=e=>{if(drag)goal=[drag[2]-(e.clientX-drag[0])*.009,Math.max(-.6,Math.min(1.54,drag[3]+(e.clientY-drag[1])*.008)),z]};c.onwheel=e=>{e.preventDefault();goal[2]=Math.min(7,Math.max(.65,goal[2]*Math.exp(-e.deltaY*.001)))}
+

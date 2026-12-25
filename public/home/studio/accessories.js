@@ -9,7 +9,13 @@ function caseFan(x,y,z,axis,scale){
 const intakes=[-1.48,-.15,1.18].map(y=>caseFan(1.966,y,.04,Math.PI,1.06));
 const exhaust=caseFan(-2.005,1.325,.35,.001,.84);
 const ceiling=[0,1,2].map(i=>caseFan(0,2.295,.25,0,.97))
-const cableTray=caseBody.children.find(m=>m.isMesh&&Math.abs(m.position.z+1.094)<.001)
+function updateCovers(){
+ const openSide=xray||check('tray');
+ sideCover.visible=!openSide;
+ behind.visible=openSide;
+ roofMesh.visible=frontMesh.visible=!xray;
+ if(xray)panel.visible=sheen.visible=false;
+}
 const behind=group(extras),hub=group(behind,-.4,.56,-1.007)
 put(0,0,0,.8,.5,.064,black,hub)
 for(let i=0;i<6;i++)for(let j of [-1,1])put(-.31+i*.123,j*.21,-.041,.075,.08,.04,rim,hub)
@@ -52,7 +58,7 @@ function refreshExtras(){
  ceiling.forEach((m,i)=>{m.visible=!rad&&i<count;m.position.x=(i-(count-1)/2)*1.125})
  intakes.forEach((m,i)=>m.visible=i<+$('frontfans').value);exhaust.visible=check('rearFan')
  hub.visible=check('hub');sata.visible=sataWire.visible=check('sata');hdd.visible=driveWire.visible=check('hdd');wifi.visible=check('wifi')
- cableTray.visible=!check('tray');behind.visible=check('tray')
+ updateCovers()
  vertical=has&&check('vertical');stand.visible=vertical;
  support.visible=has&&!vertical&&check('support');support.position.x=cards[2].visible?.423:1.31
  $('support').disabled=vertical||!has;$('vertical').disabled=!has

@@ -7,7 +7,7 @@ function screw(x,y,z,r=.035,parent=caseBody,c=black){let m=put(x,y,z,r,.052,r,c,
 const brandMap=new T.TextureLoader().load(document.getElementById('brand').src);
 brandMap.colorSpace=T.SRGBColorSpace;brandMap.repeat.set(.9,300/900);brandMap.offset.set(90/1600,338/900);brandMap.anisotropy=4;
 const badgeMat=new T.MeshBasicMaterial({map:brandMap});function logo(x,y,z,s,front=false){
-let g=new T.Group();g.position.set(x,y,z);g.rotation.y=front?Math.PI/2:0;caseBody.add(g);g.scale.setScalar(s);
+let g=new T.Group();g.position.set(x,y,z);g.rotation.y=front?Math.PI/2:0;(front?frontMesh:caseBody).add(g);g.scale.setScalar(s);
 put(0,0,0,1.04,.225,.022,black,g);
 let badge=new T.Mesh(new T.PlaneGeometry(1.04,.21667),badgeMat);badge.position.z=.012;g.add(badge)}
 
@@ -25,11 +25,18 @@ function grille(parent,name,x,y,z,rotation,w,h,n,m,border,bar,rail,depth,color){
  }
  mesh.count=count;g.add(mesh)
 }
-put(0,2.48,0,4.46,.105,2.26)
+// Keep the roof rails and I/O strip in place when the filter is lifted.
+const roofMesh=new T.Group(),frontMesh=new T.Group();
+roofMesh.name='Roof filter';frontMesh.name='Front filter';
+caseBody.add(roofMesh,frontMesh);
+for(const z of [-.99,.99])put(0,2.48,z,4.46,.105,.28);
+put(-2.02,2.48,0,.42,.105,1.70);
+put(1.77,2.48,0,.92,.105,1.70);
+put(-.25,2.48,0,3.12,.105,1.70,metal,roofMesh);
 grille(caseBody,'PSU floor',-1.12,-2.48,0,[-Math.PI/2,0,0],2.22,2.26,19,17,.18,.039,.039,.049,0x32353a)
 put(1.11,-2.48,0,2.24,.105,2.26)
 for(let x of [-2.17,2.17])for(let z of [-1.07,1.07]){put(x,0,z,.115,4.88,.11);put(x*.89,-2.6,z*.83,.32,.16,.26,black)}
-put(0,0,-1.094,4.26,4.87,.055,0x292c32)
+const sideCover=put(0,0,-1.094,4.26,4.87,.055,0x292c32)
 put(-.08,.55,-.94,4.09,3.74,.08,0x292d34)
 for(let [x,y,w,h] of [[-.52,1.13,1.99,1.4],[1.58,1.16,.25,.84],[1.58,-.6,.25,.81],[-1.19,-.91,.58,.16],[-.31,-.91,.58,.16],[.55,-.91,.58,.16]]){
  put(x,y,-.893,w+.06,h+.06,.025,rim);put(x,y,-.875,w,h,.02,h>1?0x181b21:hole)}
@@ -70,16 +77,16 @@ plate(0,-1.845,1.425,.898,black,.018,psu)
 for(let j=0;j<10;j++)for(let i=0;i<11;i++)plate(-.64+i*.071+(j%2)*.027,-2.19+j*.077,.045,.049,rim,.048,psu,.012)
 plate(.437,-1.985,.394,.254,hole,.064,psu);for(let j=-1;j<=1;j++)plate(.437+j*.097,j?-2.012:-1.942,.025,.079,edge,.095,psu)
 plate(.44,-1.633,.223,.184,grey,.067,psu);plate(.44,-1.633,.175,.147,hole,.094,psu);plate(.44,-1.61,.012,.043,0xffffff,.12,psu)
-grille(caseBody,'Front intake',2.13,0,0,[0,Math.PI/2,0],2.16,4.85,8,44,.145,.038,.033,.032,grey)
+grille(frontMesh,'Front intake',2.13,0,0,[0,Math.PI/2,0],2.16,4.85,8,44,.145,.038,.033,.032,grey)
 for(let y of [-1.44,0,1.44])for(let offset of [-.66,.66])for(let z of [-.68,.68]){const mount=put(2.10,y+offset,z,.044,.058,.044,black,caseBody,cyl);mount.rotation.z=Math.PI/2}
 
-for(let j=0;j<40;j++){let z=-.97+j*.05;put(2.234,0,z,.126,4.57,.024,0x25272b);put(2.298,0,z,.006,4.56,.009,rim)}
+for(let j=0;j<40;j++){let z=-.97+j*.05;put(2.234,0,z,.126,4.57,.024,0x25272b,frontMesh);put(2.298,0,z,.006,4.56,.009,rim,frontMesh)}
 for(let z of [-1.07,1.07])put(2.26,0,z,.15,5.06,.105)
 for(let y of [-2.455,2.455])put(2.26,y,0,.15,.15,2.08)
 logo(2.32,2.03,.59,.59,true)
-put(-.25,2.539,0,3.14,.014,1.69,hole)
-for(let j=0;j<58;j++)put(-1.79+j*.054,2.55,0,.015,.011,1.68,metal)
-for(let j=0;j<31;j++)put(-.25,2.549,-.81+j*.054,3.12,.01,.013,metal)
+put(-.25,2.539,0,3.14,.014,1.69,hole,roofMesh)
+for(let j=0;j<58;j++)put(-1.79+j*.054,2.55,0,.015,.011,1.68,metal,roofMesh)
+for(let j=0;j<31;j++)put(-.25,2.549,-.81+j*.054,3.12,.01,.013,metal,roofMesh)
 put(1.93,2.556,.77,.092,.024,.092,gold,caseBody,cyl)
 for(let z of [.42,.13])put(1.93,2.544,z,.17,.02,.068,hole)
 let panel=put(0,.56,1.146,4.34,3.72,.025,0xadc9df,glass);panel.material.transparent=true;panel.material.opacity=.105;panel.material.depthWrite=false
