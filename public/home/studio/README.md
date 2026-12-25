@@ -2,7 +2,7 @@
 
 Use window.GenZPCStudio.open(parts) after loading index.js. Pass eight products or nulls in CPU, board, memory, storage, GPU, cooler, PSU, case order. Only brand, name and option are displayed. No database, account, price or order access is needed.
 
-The storefront loads index.js on demand. To disable the integration, remove the mount call in build.js. The existing inline assembly continues to work independently.
+The storefront loads index.js when the builder becomes visible. GenZPCStudio.mount(host, fallback) returns update(parts). Call update.destroy() on navigation. The inline frame uses #inline and the existing data-camera buttons. A platform switch replaces the frame. During loading only the latest selection is retained. On timeout or WebGL loss the builder displays product thumbnails. The detailed dialog remains available through open(parts).
 
 studio.html runs in an isolated iframe. Its classic scripts share a scene inside that frame so local file previews work without a bundler. Keep the script order in studio.html. Three.js is supplied by ../three.min.js.
 

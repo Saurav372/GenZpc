@@ -1,10 +1,13 @@
+const inlineView = location.hash === '#inline';
+let xray = false;
+if (inlineView) document.body.classList.add('inline');
 const engrave = location.search === '?intel' ? createINTELSocket() : createAMDSocket();
 const $=id=>document.getElementById(id),cam=new T.PerspectiveCamera(30,1,.1,100),ren=new T.WebGLRenderer({alpha:true,antialias:true});
 document.body.append(ren.domElement);ren.setPixelRatio(Math.min(innerWidth<821?1.25:1.65,devicePixelRatio));scene.add(new T.HemisphereLight(0xffffff,0x999aaa,1.65))
 for(let [x,y,z,i] of [[-4,7,4,2.2],[5,2,2,1.2],[1,6,-5,2]]){let l=new T.DirectionalLight(0xffffff,i);l.position.set(x,y,z);scene.add(l)}
 let a=.88,b=.14,z=1,goal=[a,b,z],opening=false,spin=false,drag,last=0;
 let supplyView=false;let nvActive=false;let inspect=false;let action=null,installed=false,selected=true,focus=0;
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function sync(){
 pcb.visible=selected||installed||!!$("disk").value||Number($('memory').value)>0;board.visible=selected;chip.visible=installed;arm.rotation.x=0;
 $('mb').textContent=selected?'Remove board':'Install board';$('mb').setAttribute('aria-pressed',selected);
@@ -20,12 +23,12 @@ $('inspect').onclick=()=>{if(!pcb.visible){selected=true;sync()}go(.025,.018,7.1
 $('mb').onclick=()=>install(false);sync()
 function motion(now,k){
 let target=inspect?1:0;
-if(action){let {cpu,start,saved}=action,t=Math.max(0,(now-start)/(cpu?1060:740)),ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
+if(action){let {cpu,start,saved}=action,t=Math.max(0,(now-start)/(inlineView?480:cpu?1060:740)),ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
 if(cpu){target=1;chip.position.z=1.7*(1-ease((t-.21)/.46));arm.rotation.x=-.48*ease(t/.18)*(1-ease((t-.67)/.18))}
 else{pcb.position.z=1.96*(1-ease(t*1.5));board.position.x=pcb.position.z}
 if(t>=1){goal=saved;stopAction();target=0}}
 if(inspect)panel.visible=false;focus+=(target-focus)*k}
-function size(){let w=innerWidth>820?innerWidth-352:innerWidth,h=innerWidth>820?innerHeight:innerHeight*.54;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}onresize=size;size()
+function size(){let w=!inlineView&&innerWidth>820?innerWidth-352:innerWidth,h=inlineView?innerHeight:innerWidth>820?innerHeight:innerHeight*.54;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}onresize=size;size()
 function pause(v=true){spin=!v;$('play').textContent=spin?'Pause':'Orbit'}pause(!spin)
 $('play').onclick=()=>pause(spin)
 function go(x,y,s){if(window.readyExtra){reveal=0;refreshExtras()}stopAction();pause();goal=[a+Math.atan2(Math.sin(x-a),Math.cos(x-a)),y,s]}

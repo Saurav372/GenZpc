@@ -148,48 +148,49 @@
     function buysIfNeeded() {
         buys();
     }
-    // Optional Studio integration. The normal builder also works without it.
+    // Load the isolated renderer only when the builder is visible.
+    const studioURL = new URL('studio/index.js', (document.currentScript || document.querySelector('script[src*="/home/build.js"]')).src);
     let studioLoader;
+    function loadStudio() {
+        return studioLoader ??= new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = studioURL;
+            script.onload = () => resolve(window.GenZPCStudio);
+            script.onerror = reject;
+            document.head.append(script);
+        }).catch(error => { studioLoader = null; throw error; });
+    }
+
     async function inspectBuild(event) {
         const button = event.currentTarget;
-        button.disabled = true;
         try {
-            if (!window.GenZPCStudio) {
-                studioLoader ??= new Promise((resolve, reject) => {
-                    const script = document.createElement('script');
-                    script.src = new URL('studio/index.js', document.querySelector('script[src$="/home/build.js"]').src);
-                    script.onload = resolve;
-                    script.onerror = reject;
-                    document.head.append(script);
-                });
-                await studioLoader;
-            }
-            if (button.isConnected) window.GenZPCStudio.open(parts);
+            const studio = await loadStudio();
+            if (button.isConnected) studio.open(parts);
         } catch {
-            studioLoader = null;
             button.textContent = 'Retry 3D preview';
-        } finally {
-            button.disabled = false;
         }
     }
 
     function paint() {
         if (!$('#view-builder').classList.contains('active')) return;
         if (!scene) {
-            try {
-                scene = assembly($('#machine'));
-            } catch {
-                scene = (selection) => {
-                    $('#machine').innerHTML =
-                        '<p>Enable WebGL for 3D assembly.</p>' +
-                        selection
-                            .filter(Boolean)
-                            .map((p) => thumb(p))
-                            .join('');
+            const host = $('#machine');
+            const fallback = () => {
+                scene = () => {
+                    host.innerHTML = '<p>3D unavailable. You can continue selecting parts.</p>' +
+                        parts.filter(Boolean).map(p => thumb(p)).join('');
                 };
-            }
+                scene();
+            };
+            host.textContent = 'Loading 3D…';
+            const loading = scene = () => {};
+            loadStudio().then(studio => {
+                if (scene !== loading) return;
+                scene = studio.mount(host, fallback);
+                scene(parts);
+            }).catch(() => { if (scene === loading) fallback(); });
         }
-        scene(parts, slot);
+        scene(parts);
         $('#installed').textContent = ids().length + ' / 8 SELECTED';
         $('#total').textContent = money(total(parts));
         $('#slots').innerHTML = labels
@@ -574,19 +575,11 @@
         }
     });
     function refresh() {
-        if ($('#view-builder').classList.contains('active') && !window.THREE) {
-            if (!$('#threeLib')) {
-                const lib = document.createElement('script');
-                lib.id = 'threeLib';
-                lib.src = new URL(
-                    'three.min.js',
-                    document.querySelector('script[src$="/home/build.js"]').src,
-                );
-                lib.onload = paint;
-                lib.onerror = paint;
-                document.head.append(lib);
-            }
-        } else paint();
+        if ($('#view-builder').classList.contains('active')) paint();
+        else {
+            scene?.destroy?.();
+            scene = null;
+        }
         nav();
         bag();
     }
