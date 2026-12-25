@@ -18,6 +18,53 @@ function blower(parent,x,y,z,top){
  let hub=put(0,0,0,.176,.16,.176,black,rotor,cyl);hub.rotation.x=Math.PI/2;
  let cap=put(0,0,.084,.142,.011,.142,metal,rotor,cyl);cap.rotation.x=Math.PI/2
 }
+// One removable fin pack per radiator. Leave the end tanks and rails in X-ray.
+const finPacks=[];
+function radiator(parent,n){
+ const span=n*1.16, left=-2.02, mid=left+.11+span/2, right=left+span+.22;
+ const rad=group(parent,mid,2.29,.20);
+ rad.name='AIO '+n*120+' mm';
+ const core=group(rad);
+ finPacks.push(core);
+ const side=0x373c44;
+ for(const sign of [-1,1]){
+   put(sign*(span/2+.055),0,0,.11,.222,1.12,0x20242a,rad);
+   put(0,0,sign*.568,span+.22,.224,.036,side,rad);
+   put(0,.106,sign*.526,span,.016,.082,0x555b62,rad);
+   put(0,-.104,sign*.526,span,.016,.082,black,rad);
+ }
+ // Repeated folded aluminium fins and longitudinal coolant channels.
+ const fins=Math.floor(span/.024), channels=10;
+ const folds=new T.InstancedMesh(cube,new T.MeshStandardMaterial({
+   color:0x494f58,metalness:.55,roughness:.44
+ }),fins*channels);
+ const matrix=new T.Matrix4();
+ for(let row=0;row<channels;row++){
+   const depth=-.48+row*.096;
+   put(0,0,depth,span,.19,.014,0x22262c,core);
+   for(let j=0;j<fins;j++){
+     matrix.makeRotationY(j%2?.23:-.23);
+     matrix.scale(new T.Vector3(.006,.174,.091));
+     matrix.setPosition(-span/2+(j+.5)*span/fins,0,depth+.048);
+     folds.setMatrixAt(row*fins+j,matrix);
+   }
+ }
+ core.add(folds);
+ for(let j=0;j<n;j++){
+   const x=(j-(n-1)/2)*1.16;
+   blower(parent,mid+x,2.08,.20,true);
+   for(const dx of [-.49,.49])for(const dz of [-.49,.49]){
+     const bracket=group(rad,x+dx,.114,dz);
+     put(0,0,0,.154,.014,.113,side,bracket);
+     put(0,.007,0,.041,.017,.041,black,bracket,cyl);
+     for(const a of [0,Math.PI/2])
+       put(0,.016,0,.048,.003,.008,rim,bracket).rotation.y=a;
+   }
+ }
+ const plaque=new T.Mesh(new T.PlaneGeometry(.86,.169),badgeMat);
+ plaque.position.set(0,0,.588);rad.add(plaque);
+ return right;
+}
 for(let n=1;n<=3;n++){
  const g=group(caseBody);coolers.push(g);g.visible=false
  put(-.844,1.2,-.34,.59,.58,.123,rim,g)
@@ -30,20 +77,16 @@ for(let n=1;n<=3;n++){
  screw(x,y,.918,.042,g)}
  blower(g,-.49,1.2,.308,false)
  }else{
- const length=n*1.16+.22,mid=n===2?-.37:0,right=mid+length/2;
- put(mid,2.30,.268,length,.223,1.16,black,g)
- put(mid,2.305,.859,length-.06,.18,.028,metal,g)
- for(let j=0;j<Math.floor(length/.043);j++)put(mid-length/2+.03+j*.043,2.182,.268,.018,.022,1.08,rim,g)
- let plaque=new T.Mesh(new T.PlaneGeometry(.86,.169),badgeMat);plaque.position.set(mid,2.30,.877);g.add(plaque)
- for(let j=0;j<n;j++)blower(g,mid+(j-(n-1)/2)*1.16,2.08,.268,true)
+ const right=radiator(g,n);
  for(let i of [-1,1])for(let j of [-1,1]){put(-.844+.334*i,1.2+.325*j,-.248,.126,.126,.19,metal,g);screw(-.844+.334*i,1.2+.325*j,-.133,.048,g)}
  for(let [r,depth,col] of [[.372,.342,black],[.349,.373,rim],[.325,.39,0x23262c]]){
  let pump=put(-.844,1.2,-.089,r,depth,r,col,g,new T.CylinderGeometry(1,1,1,8));pump.rotation.order='ZXY';pump.rotation.x=Math.PI/2;pump.rotation.z=Math.PI/8}
  for(let i=0;i<2;i++){
- let y=1.22+i*.135,end=right-.048;
+ let y=1.22+i*.135,end=right-.055;
  put(-.452,y,-.06,.165,.113,.111,metal,g)
  pipe(g,[[-.42,y,-.065],[-.308,y-.103,.124],[-.29,.745+i*.12,.39+i*.11],[.085,.556+i*.12,.56+i*.128],[end-.14,1.29,.46+i*.27],[end,1.87,.32+i*.36],[end,2.212,.32+i*.36]],.048,0x191b20)
- put(end,2.16,.32+i*.36,.046,.137,.046,metal,g,cyl)
+ for(const [height,radius,width,color] of [[2.17,.070,.046,metal],[2.122,.058,.065,black],[2.09,.062,.018,rim]])
+   put(end,height,.32+i*.36,radius,width,radius,color,g,cyl)
  }
  }}
 let cooling=1,changeTime=-5000;
@@ -53,6 +96,7 @@ function setCool(n){
 }
 for(let j=0;j<4;j++)$('cool'+j).onclick=()=>setCool(j);
 function coolFrame(now,dt){
+ for(const pack of finPacks)pack.visible=!xray;
  const t=reduced?1:Math.min(1,Math.max(0,(now-changeTime)/460))
  coolers.forEach((g,j)=>{g.visible=cooling===j+1&&!inspect&&!action;g.position.z=.65*(1-t)**3})
  if(!reduced)for(let [g,m] of rotors)if(g.visible)m.rotation.z-=dt*3.2

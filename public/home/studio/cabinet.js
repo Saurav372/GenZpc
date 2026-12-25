@@ -30,9 +30,9 @@ const roofMesh=new T.Group(),frontMesh=new T.Group();
 roofMesh.name='Roof filter';frontMesh.name='Front filter';
 caseBody.add(roofMesh,frontMesh);
 for(const z of [-.99,.99])put(0,2.48,z,4.46,.105,.28);
-put(-2.02,2.48,0,.42,.105,1.70);
-put(1.77,2.48,0,.92,.105,1.70);
-put(-.25,2.48,0,3.12,.105,1.70,metal,roofMesh);
+// Clear aperture from -2.06 to 1.74, leaving the front I/O rail intact.
+put(-2.145,2.48,0,.17,.105,1.70);
+put(1.985,2.48,0,.49,.105,1.70);
 grille(caseBody,'PSU floor',-1.12,-2.48,0,[-Math.PI/2,0,0],2.22,2.26,19,17,.18,.039,.039,.049,0x32353a)
 put(1.11,-2.48,0,2.24,.105,2.26)
 for(let x of [-2.17,2.17])for(let z of [-1.07,1.07]){put(x,0,z,.115,4.88,.11);put(x*.89,-2.6,z*.83,.32,.16,.26,black)}
@@ -84,9 +84,7 @@ for(let j=0;j<40;j++){let z=-.97+j*.05;put(2.234,0,z,.126,4.57,.024,0x25272b,fro
 for(let z of [-1.07,1.07])put(2.26,0,z,.15,5.06,.105)
 for(let y of [-2.455,2.455])put(2.26,y,0,.15,.15,2.08)
 logo(2.32,2.03,.59,.59,true)
-put(-.25,2.539,0,3.14,.014,1.69,hole,roofMesh)
-for(let j=0;j<58;j++)put(-1.79+j*.054,2.55,0,.015,.011,1.68,metal,roofMesh)
-for(let j=0;j<31;j++)put(-.25,2.549,-.81+j*.054,3.12,.01,.013,metal,roofMesh)
+grille(roofMesh,'Dust screen',-.16,2.516,0,[-Math.PI/2,0,0],3.80,1.70,68,30,.047,.014,.014,.033,0x353940)
 put(1.93,2.556,.77,.092,.024,.092,gold,caseBody,cyl)
 for(let z of [.42,.13])put(1.93,2.544,z,.17,.02,.068,hole)
 let panel=put(0,.56,1.146,4.34,3.72,.025,0xadc9df,glass);panel.material.transparent=true;panel.material.opacity=.105;panel.material.depthWrite=false

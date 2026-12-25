@@ -32,7 +32,7 @@ function size(){let w=!inlineView&&innerWidth>820?innerWidth-352:innerWidth,h=in
 function pause(v=true){spin=!v;$('play').textContent=spin?'Pause':'Orbit'}pause(!spin)
 $('play').onclick=()=>pause(spin)
 function go(x,y,s){if(window.readyExtra){reveal=0;refreshExtras()}stopAction();pause();goal=[a+Math.atan2(Math.sin(x-a),Math.cos(x-a)),y,s]}
-$('front').onclick=()=>go(Math.PI/2,.04,1.09);$('side').onclick=()=>go(0,.02,1.08);$('roof').onclick=()=>go(.2,1.48,1.22)
+$('front').onclick=()=>go(Math.PI/2,.04,1.09);$('side').onclick=()=>go(0,.02,1.08);$('roof').onclick=()=>go(.025,1.51,1.28)
 $('vent').onclick=()=>go(-.96,.37,1.14);$('exhaust').onclick=()=>go(.99,.38,1.14);$('back').onclick=()=>go(-Math.PI/2,.04,1);
 function panelState(v){opening=v;$('open').textContent=v?'Close glass':'Open glass'}
 $('open').onclick=()=>{panelState(!opening);go(.52,.19,opening?.82:1)}

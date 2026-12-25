@@ -13,7 +13,9 @@ function updateCovers(){
  const openSide=xray||check('tray');
  sideCover.visible=!openSide;
  behind.visible=openSide;
- roofMesh.visible=frontMesh.visible=!xray;
+ frontMesh.visible=!xray;
+ // Lift just the dust filter for overhead inspection of an installed AIO.
+ roofMesh.visible=!xray && !(cooling>=2 && b>1.36);
  if(xray)panel.visible=sheen.visible=false;
 }
 const behind=group(extras),hub=group(behind,-.4,.56,-1.007)
