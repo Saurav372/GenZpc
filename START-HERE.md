@@ -27,6 +27,19 @@ git pull --ff-only origin main
 
 If Git reports diverged histories, inspect the branch history before merging. Avoid a hard reset. Open this repository folder in Codex. The older full-workspace backup has a parent directory with the repository inside `foundation`. A fresh Git clone puts the Laravel project directly in the clone root.
 
+### Continue the PC Studio review
+
+The current C3 viewer changes are on `feature/pc-builder-3d-studio`. After preserving local edits, use a clean checkout and run the following commands from the repository root with Node 22 or newer.
+
+```powershell
+git fetch origin
+git switch feature/pc-builder-3d-studio
+git pull --ff-only origin feature/pc-builder-3d-studio
+npm run test:studio
+```
+
+See the [current checklist and implementation log](GenZPC-3D-Builder-Plan.md). The bridge and four simulated scene tests passed. Real WebGL, mobile performance and Laravel regression testing remain open.
+
 ## 2. Preview immediately
 
 From the repository root, open either HTML file directly in a browser with WebGL enabled.
@@ -93,10 +106,12 @@ The Laravel routes enforce HTTPS, configured hostnames and release checks. Staff
 
 - **Storefront** — full-width design, five-column desktop catalog and responsive smaller layouts. The active template is `resources/views/catalogue.blade.php`. The HTML preview contains a sample data snapshot.
 - **Admin** — use standard Filament styling. Dashboard and product, category, stock, review, inquiry and quotation controls live under `app/Filament`.
-- **PC Builder** — start with an empty cabinet and CPU selection. Select, replace and remove parts, rotate the case, try X-ray and check pricing. The model code is in `public/home/assembly.js`, the shopping interface in `public/home/build.js`, and server validation in `app/Http/Controllers/BuildController.php`.
+- **PC Builder** — start with an empty cabinet and CPU selection. Select, replace and remove parts, rotate the case, try X-ray and check pricing. The active viewer is in [public/home/studio](public/home/studio/README.md), the shopping interface in `public/home/build.js`, and server validation in `app/Http/Controllers/BuildController.php`.
 - **Acceptance checks** — check that mismatched sockets block progression, two builds sharing a SKU stay distinct, an import retry creates one build, and expired quotes cannot be approved. Check quantity changes, wishlist merge and saved-build reopening.
 - **Open items** — 3D parts are approximations. Power capacity, connectors and physical clearances still need verification beyond the current socket, memory and case format checks. Review the OpenSpout advisory with `composer audit` before release. Spreadsheet imports remain disabled.
 - **Next phases** — after reviewing C3, continue with C4 checkout, payments and fulfilment, then C5 service and recovery, then C6 reporting and publishing. Keep real provider connections and deployment separate from local work. The full decision logs and earlier release snapshots are in the private workspace backup.
+
+Review the [compatibility gaps](tests/Studio/compatibility.md) against a live category export before adding rules. Reuse the existing variant specifications. The viewer is illustrative and cannot authorize a build.
 
 Suggested starting message for Codex
 

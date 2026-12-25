@@ -17,12 +17,19 @@ Check empty, AMD and Intel builds, both GPU sizes, no PSU, and repeated open/clo
 
 Studio reads the same category attributes and variant specs as the builder. Socket, Capacity (GB), Output (W) and cooler Type come from the existing catalog. Optional Modules, Fan count, Radiator size (mm), RGB and Lighting attributes take precedence over names. Fan diameter alone does not determine radiator length. Missing values can produce representative models. Studio does not perform compatibility validation.
 
+## Rendering and review
+
+The inline renderer pauses outside the viewport and while the inspection dialog is open. Returning to the visible builder resumes it. Overlap hints run in the detailed view only. In Top view with an AIO, the filter lifts to show the radiator. X-ray exposes the fans.
+
+See the [current plan](../../../GenZPC-3D-Builder-Plan.md) and [compatibility review](../../../tests/Studio/compatibility.md).
+
 ## Before merging
 
 Run `npm run test:studio` from the repository root using Node 22 or newer. This runs the selection bridge and scene tests against the bundled Three.js scripts. It uses a simulated DOM and renderer. It checks geometry and state without measuring WebGL performance or pixel output.
 
 ### Browser review on the storefront
 
+- [ ] Scroll the viewer offscreen and back. Open and close inspection. Verify animation resumes only when visible and the latest parts appear.
 - [ ] Open the builder at 360 px and desktop widths. Check the preview loads without a blank frame, controls fit, and the disclaimer is readable.
 - [ ] Select parts while the viewer loads. Switch AMD to Intel and back. Check the latest configuration and processor label appear without waiting for animations.
 - [ ] Switch 240 mm and 360 mm AIO. Top should show fins. X-ray should reveal two or three fans. Return to Side and turn X-ray off to restore covers.
