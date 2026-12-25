@@ -21,6 +21,10 @@
       <button class="nav-cell nav-link" data-route="catalog">CATALOG</button>
       <button class="nav-cell nav-link" data-route="guides">GUIDES</button>
       <button class="nav-cell nav-link" data-route="contact">CONTACT</button>
+      <button class="nav-cell nav-link nav-util" data-do="cart">CART (0)</button>
+      <button class="nav-cell nav-link nav-util" data-do="wish" aria-label="Wishlist">♡ 0</button>
+      <button class="nav-cell nav-link nav-util" data-do="saved">SAVED</button>
+      <button class="nav-cell nav-link nav-util" data-do="account">SIGN IN</button>
       <button class="nav-cell nav-cta" data-route="builder">
         <span>BUILD<br>YOUR PC</span>
         <span>&#8599;</span>
@@ -35,6 +39,10 @@
       <button data-route="catalog">CATALOG <span>&#8599;</span></button>
       <button data-route="guides">GUIDES <span>&#8599;</span></button>
       <button data-route="contact">CONTACT <span>&#8599;</span></button>
+      <button data-do="cart">CART (0) <span>&#8599;</span></button>
+      <button data-do="wish">WISHLIST · 0 <span>&#8599;</span></button>
+      <button data-do="saved">SAVED BUILDS <span>&#8599;</span></button>
+      <button data-do="account">SIGN IN <span>&#8599;</span></button>
       <button class="mobile-cta" data-route="builder">BUILD YOUR PC <span>&#8599;</span></button>
     </nav>
 
@@ -44,10 +52,8 @@
 <div class="studio">
 <div class="studioTop"><span>GENZPC / ASSEMBLY</span><span id="installed"></span></div>
 <div id="machine" aria-label="Drag to rotate your PC"></div>
-<div class="camera"><button data-camera="side">Side</button><button data-camera="front">Front</button><button data-camera="orbit">3D</button><button data-camera="xray">X-ray</button><button data-camera="minus" aria-label="Zoom out">−</button><button data-camera="plus" aria-label="Zoom in">+</button><button data-camera="motion">Motion</button></div>
 </div>
 <div class="picker">
-<div class="shopNav"></div>
 <div class="buildTitle"><h1>BUILD YOUR PC.</h1><strong id="total"></strong></div>
 <div id="slots"></div>
 <div id="choices"></div>
@@ -312,7 +318,7 @@
           </p>
         </div>
 
-        <section id="shop" aria-label="Shop components"><div class="shopNav"></div>
+        <section id="shop" aria-label="Shop components">
           <div class="bar">
             <label class="query"><svg><use href="#search"/></svg><input type="search" id="query" aria-label="Search components" placeholder="Search components, brands or specs"></label>
             <div class="tools">

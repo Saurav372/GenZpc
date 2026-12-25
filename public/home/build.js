@@ -106,20 +106,32 @@
         return errors;
     }
     function nav() {
+        const cartCount = state.cart.reduce((a, x) => a + x.qty, 0) + state.rigs.length;
+        const wishCount = state.wish.length;
+        const bagActive = $('#view-bag')?.classList.contains('active');
+        const accountLabel = state.account ? 'Account' : 'Sign in';
+
+        document.querySelectorAll('.top-nav [data-do], #mobileDrawer [data-do]').forEach((el) => {
+            const k = el.dataset.do;
+            const inDrawer = el.closest('#mobileDrawer') !== null;
+            const arrow = inDrawer ? ' <span>&#8599;</span>' : '';
+            if (k === 'cart') el.innerHTML = 'CART (' + cartCount + ')' + arrow;
+            if (k === 'wish') el.innerHTML = (inDrawer ? 'WISHLIST · ' : '♡ ') + wishCount + arrow;
+            if (k === 'saved') el.innerHTML = (inDrawer ? 'SAVED BUILDS' : 'SAVED') + arrow;
+            if (k === 'account') el.innerHTML = accountLabel.toUpperCase() + arrow;
+            el.classList.toggle('active', Boolean(bagActive && view === k));
+        });
+
         document
             .querySelectorAll('.shopNav')
             .forEach(
                 (el) =>
                     (el.innerHTML =
-                        action('catalog', 'Shop') +
+                        action('cart', 'Cart · ' + cartCount, '', view === 'cart' ? yellow : '') +
+                        action('wish', 'Wishlist · ' + wishCount, '', view === 'wish' ? yellow : '') +
+                        action('saved', 'Saved', '', view === 'saved' ? yellow : '') +
                         action('builder', 'Builder') +
-                        action(
-                            'cart',
-                            'Cart · ' + (state.cart.reduce((a, x) => a + x.qty, 0) + state.rigs.length),
-                        ) +
-                        action('wish', 'Wishlist · ' + state.wish.length) +
-                        action('saved', 'Saved') +
-                        action('account', state.account ? 'Account' : 'Sign in')),
+                        action('catalog', 'Catalog')),
             );
         buys();
     }

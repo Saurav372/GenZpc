@@ -86,5 +86,15 @@ update.destroy();
 assert(!callback);
 assert(disconnected);
 assert.equal(listeners.size,0);
+
+// Verify file:// opaque 'null' postMessage origin works for local offline previews.
+global.location=new URL('file:///F:/GenZpc/foundation/GenZpc-preview.html');
+document.createElement=()=>({style:{},contentWindow:{postMessage:data=>messages.push(data)},remove(){}});
+const fileUpdate=window.GenZPCStudio.mount({replaceChildren(f){frame=f}},()=>{throw Error('file mode failed');});
+fileUpdate(Array(8).fill(null));
+callback({origin:'null',source:frame.contentWindow,data:'genzpc-scene-ready'});
+assert.equal(messages.at(-1).every(v=>v===''),true);
+fileUpdate.destroy();
+
 console.log('Bridge PASS');
 

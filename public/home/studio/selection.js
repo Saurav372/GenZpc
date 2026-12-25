@@ -38,8 +38,9 @@ function displayParts(rows) {
  $('inspect').disabled=!installed;$('ramInspect').disabled=!ram;$('nvlook').disabled=!ssd;$('power').disabled=!powerUnit;
  document.body.style.visibility='visible';
 }
+const allowedOrigin = event => event.origin === location.origin || (location.protocol === 'file:' && event.origin === 'null');
 window.addEventListener('message',event=>{
- if(event.source!==parent || event.origin!==location.origin)return;
+ if(event.source!==parent || !allowedOrigin(event))return;
  if(inlineView && typeof event.data?.paused==='boolean'){
    setPaused(event.data.paused);
    return;

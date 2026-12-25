@@ -7,6 +7,7 @@
         previews.forEach(sync => sync());
     }
     const base = document.currentScript.src;
+    const allowedOrigin = event => event.origin === location.origin || (location.protocol === 'file:' && event.origin === 'null');
     // This viewer receives display strings and visual settings. It cannot mutate cart or quote state.
     function open(parts) {
         const {snapshot, platform, model} = describe(parts);
@@ -14,17 +15,18 @@
         const close = document.createElement('button');
         const frame = document.createElement('iframe');
         const status = document.createElement('span');
-        viewer.style.cssText = 'width:96vw;height:92vh;padding:8px;background:#161719;color:white;border:0;margin:auto';
+        viewer.style.cssText = 'width:96vw;height:92vh;padding:10px;background:#161719;color:white;border:0;margin:auto;box-sizing:border-box';
         close.type = 'button';
-        close.textContent = 'Close preview';
+        close.textContent = 'Close preview ✕';
+        close.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:#ffdb22;color:#101114;border:0;padding:10px 16px;font:700 12px/1 Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;margin:0 8px 10px 0';
         close.onclick = () => viewer.close();
         status.textContent = ' Loading 3D…';
         frame.title = 'Illustrative PC assembly';
-        frame.style.cssText = 'display:block;width:100%;height:calc(100% - 50px);border:0';
+        frame.style.cssText = 'display:block;width:100%;height:calc(100% - 46px);border:0';
         frame.src = new URL('studio.html?' + platform, base);
         const timeout = setTimeout(() => { status.textContent = ' Preview unavailable. Close to continue building.'; }, 12000);
         function ready(event) {
-            if (event.source !== frame.contentWindow || event.origin !== location.origin || event.data !== 'genzpc-scene-ready') return;
+            if (event.source !== frame.contentWindow || !allowedOrigin(event) || event.data !== 'genzpc-scene-ready') return;
             clearTimeout(timeout);
             status.textContent = '';
             frame.contentWindow.postMessage({model}, location.protocol === 'file:' ? '*' : location.origin);
@@ -109,7 +111,7 @@
             if (ready) frame.contentWindow.postMessage(data, origin);
         }
         function receive(event) {
-            if (event.source !== frame?.contentWindow || event.origin !== location.origin) return;
+            if (event.source !== frame?.contentWindow || !allowedOrigin(event)) return;
             if (event.data === 'genzpc-scene-failed') return fail();
             if (event.data !== 'genzpc-scene-ready') return;
             clearTimeout(timer);

@@ -17,12 +17,20 @@ for(let x of [-1.222,-.463])for(let y of [.796,1.603]){
  screw(x,y,-.515,.044,pcb,0x9f9c95)
  let ring=new T.Mesh(new T.TorusGeometry(.043,.006,8,24),new T.MeshStandardMaterial({color:0xd5d5cd}));ring.position.set(x,y,-.487);pcb.add(ring)
 }
-const ref=new T.TextureLoader().load('texture1.webp'),wide=new T.TextureLoader().load('texture2.webp');
+const detailMeshes=[];
+function loadTex(file){
+ const tex=location.protocol==='file:'?new T.Texture():new T.TextureLoader().load(file,t=>{
+  t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
+  for(const [m,src] of detailMeshes)if(src===t)m.visible=true;
+ });
+ return tex;
+}
+const ref=loadTex('texture1.webp'),wide=loadTex('texture2.webp');
 function detail(x,y,z,w,h,u,v,W,H,src=ref){
 const geo=new T.PlaneGeometry(w,h),uv=geo.attributes.uv,sw=src===ref?864:954,sh=src===ref?1152:1072;
 for(let i=0;i<4;i++)uv.setXY(i,(u+W*uv.getX(i))/sw,1-(v+H*(1-uv.getY(i)))/sh);
 src.colorSpace=T.SRGBColorSpace;src.anisotropy=4;
-const m=new T.Mesh(geo,new T.MeshBasicMaterial({map:src}));m.position.set(x,y,z);pcb.add(m)}
+const m=new T.Mesh(geo,new T.MeshBasicMaterial({map:src}));m.position.set(x,y,z);m.visible=false;detailMeshes.push([m,src]);pcb.add(m)}
 detail(-.61,-.45,-.729,2.85,1.42,259,516,336,194,wide)
 detail(-.84,1.16,-.73,1.44,1.56,215,350,431,522)
 detail(-1.78,1.31,-.187,.46,1.55,212,221,78,222,wide)

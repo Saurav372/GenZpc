@@ -45,13 +45,18 @@
     /* TOP NAVIGATION BAR */
     .top-nav {
       display: grid;
-      grid-template-columns: 10.3125rem 9.375rem repeat(5, 1fr) 10.9375rem;
+      grid-template-columns: 10.3125rem 9.375rem repeat(5, minmax(0, 1fr)) repeat(4, auto) 10.5rem;
       border-top: var(--border);
       border-bottom: var(--border);
       background: var(--bg);
       position: sticky;
       top: 0;
       z-index: 40;
+    }
+
+    .nav-util {
+      padding: 0.75rem 0.7rem;
+      white-space: nowrap;
     }
 
     .nav-cell {
@@ -1161,11 +1166,20 @@
       }
     }
 
+    @media (max-width: 1260px) {
+      .nav-tagline {
+        display: none;
+      }
+      .top-nav {
+        grid-template-columns: 10rem repeat(5, minmax(0, 1fr)) repeat(4, auto) 9.75rem;
+      }
+    }
+
     @media (max-width: 1024px) {
       .top-nav {
         grid-template-columns: 150px 1fr auto;
       }
-      .nav-link, .nav-cta {
+      .nav-link, .nav-cta, .nav-util {
         display: none;
       }
       .mobile-menu-btn {
