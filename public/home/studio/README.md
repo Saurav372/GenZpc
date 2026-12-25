@@ -14,3 +14,5 @@ studio.html runs in an isolated iframe. Its classic scripts share a scene inside
 - studio.html owns controls and styles. The WebP files supply local textures.
 
 Check empty, AMD and Intel builds, both GPU sizes, no PSU, and repeated open/close before release. Confirm the order total is unchanged. Model choice and clearance warnings are approximate. Optional effects are local to the dialog.
+
+Catalog mapping uses Socket, Modules or Kit configuration, Capacity, Fan count or Fans, Type and Radiator size, and Wattage or Power when available. The bridge transmits display names and a derived visual profile only. Missing fields use approximate name matching. Validate with node tests/Studio/bridge.cjs. No fit guarantee is implied.

@@ -460,12 +460,7 @@
             if (k === 'slot') slot = n;
             if (k === 'select') {
                 parts[slot] = parts[slot]?.id === n ? null : p;
-                if (innerWidth <= 800)
-                    $('#view-builder').scrollIntoView({
-                        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
-                            ? 'instant'
-                            : 'smooth',
-                    });
+                // Keep the current scroll position while the preview updates.
             }
             if (k === 'reset') {
                 parts.fill(null);

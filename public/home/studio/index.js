@@ -1,9 +1,9 @@
-// Public interface. Only display fields cross the iframe boundary.
+// Public interface. Only display fields and model hints cross the iframe boundary.
 (() => {
     const base = document.currentScript.src;
-    // This viewer receives display strings only. It cannot mutate cart or quote state.
+    // This viewer receives display strings and visual settings. It cannot mutate cart or quote state.
     function open(parts) {
-        const {snapshot, platform} = describe(parts);
+        const {snapshot, platform, model} = describe(parts);
         const viewer = document.createElement('dialog');
         const close = document.createElement('button');
         const frame = document.createElement('iframe');
@@ -21,6 +21,7 @@
             if (event.source !== frame.contentWindow || event.origin !== location.origin || event.data !== 'genzpc-scene-ready') return;
             clearTimeout(timeout);
             status.textContent = '';
+            frame.contentWindow.postMessage({model}, location.protocol === 'file:' ? '*' : location.origin);
             frame.contentWindow.postMessage(snapshot, location.protocol === 'file:' ? '*' : location.origin);
         }
         window.addEventListener('message', ready);
@@ -36,15 +37,40 @@
 
     function describe(parts) {
         const snapshot = Array.from(parts, p => p ? [p.brand, p.name, p.option].filter(Boolean).join(' ') : '');
-        const platform = /intel|core i|lga|z790|b760/i.test(snapshot[0] || snapshot[1]) ? 'intel' : 'amd';
-        return {snapshot, platform};
+        const read = (slot, ...keys) => {
+            const specs = parts[slot]?.specs || {};
+            for (const key of keys) {
+                const value = String(specs[key] ?? '').trim();
+                if (value && value !== 'Not provided') return value;
+            }
+            return '';
+        };
+        const cpu = read(0, 'Socket') || snapshot[0];
+        const board = read(1, 'Socket') || snapshot[1];
+        const platform = /intel|core (i|ultra)|lga|z[678]90|b[678]60/i.test(
+            /intel|core (i|ultra)|lga|amd|ryzen|\bam[45]\b/i.test(cpu) ? cpu : board
+        ) ? 'intel' : 'amd';
+        const ram = read(2, 'Modules', 'Kit configuration') || snapshot[2];
+        const video = read(4, 'Fan count', 'Fans') || snapshot[4];
+        const cooler = [read(5, 'Type'), read(5, 'Radiator size')].join(' ').trim() || snapshot[5];
+        const model = {
+            modules: Number(ram.match(/^\s*([124])$|\b([124])\s*(?:[x×]|modules?|sticks?)/i)?.[0]?.trim()[0] || 2),
+            fans: /triple|three.fan|^3\b|3.fan/i.test(video) ? 3 :
+                /dual|two.fan|^2\b|2.fan|5060/i.test(video) ? 2 : 3,
+            cooler: /\bair\b/i.test(cooler) ? 1 : /360|420|triple/i.test(cooler) ? 3 :
+                /aio|liquid|240|280/i.test(cooler) ? 2 : 1,
+            capacity: (read(3, 'Capacity') || snapshot[3]).match(/\d+(?:\.\d+)?\s*(?:TB|GB)/i)?.[0] || 'SSD',
+            watts: (read(6, 'Wattage', 'Power') || snapshot[6]).match(/\b\d{3,4}(?=\s*W\b)/i)?.[0] ||
+                (read(6, 'Wattage', 'Power') || snapshot[6]).match(/\b\d{3,4}\b/)?.[0] || 'PSU'
+        };
+        return {snapshot, platform, model};
     }
 
     function mount(host, fallback) {
         const controls = [...document.querySelectorAll('[data-camera]')];
         const state = {motion: !matchMedia('(prefers-reduced-motion: reduce)').matches, xray: false};
         const origin = location.protocol === 'file:' ? '*' : location.origin;
-        let frame, platform, latest, timer, ready = false;
+        let frame, platform, model, latest, timer, ready = false;
         function send(data) {
             if (ready) frame.contentWindow.postMessage(data, origin);
         }
@@ -55,6 +81,7 @@
             clearTimeout(timer);
             ready = true;
             send({settings: state});
+            send({model});
             send(latest);
         }
         function destroy() {
@@ -81,9 +108,13 @@
         });
         function update(parts) {
             const next = describe(parts);
-            if (latest && next.snapshot.every((name,i) => name === latest[i])) return;
+            if (latest && JSON.stringify(next.model) === JSON.stringify(model) && next.snapshot.every((name,i) => name === latest[i])) return;
             latest = next.snapshot;
-            if (platform === next.platform) return send(latest);
+            model = next.model;
+            if (platform === next.platform) {
+                send({model});
+                return send(latest);
+            }
             platform = next.platform;
             ready = false;
             clearTimeout(timer);
