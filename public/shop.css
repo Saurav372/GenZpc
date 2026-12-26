@@ -1,56 +1,59 @@
 #shop, #modal {font: 500 15px/1.4 var(--font-sans); color: var(--ink); background: var(--bg); overflow-wrap:anywhere}
 #shop {scroll-margin-top:90px;border-bottom:var(--border)}
 :is(#shop,#modal) svg {width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;flex:none}
-:is(#shop,#modal) :is(button,input,select,textarea), #shop a {font:inherit;color:inherit;padding:11px 14px;background:white;border:var(--border);min-width:0}
-:is(#shop,#modal) button, #shop a {font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:9px}
-:is(#shop,#modal) :is(button:hover,a:hover,.current,.primary) {background:var(--yellow)}
+:is(#shop,#modal) :is(button,input,select,textarea), #shop a {font:inherit;color:var(--ink);padding:11px 14px;background:var(--surface);border:var(--border);min-width:0}
+:is(#shop,#modal) button, #shop a {font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:background-color .15s,color .15s,border-color .15s,box-shadow .18s}
+:is(#shop,#modal) :is(button:hover,a:hover,.current,.primary) {background:var(--yellow);color:#080808;border-color:#080808}
 #shop :is(.bar,.tools,.chips,.query),#modal .variants {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #shop .bar {padding:24px 3vw 14px}
-#shop .query {flex:1;min-width:min(280px,100%);border:var(--border);background:white;padding-left:14px}
-#shop #query {flex:1;border:none;padding-left:0}
+#shop .query {flex:1;min-width:min(280px,100%);border:var(--border);background:var(--surface);padding-left:14px}
+#shop #query {flex:1;border:none;padding-left:0;background:transparent;color:var(--ink);outline:none}
 #shop .chips {padding:0 3vw 24px}
 #shop .chips button {font-size:13px;text-transform:uppercase}
 #summary {padding:0 3vw 16px}
-#summary button {border:none;text-decoration:underline;background:none;padding:4px 10px}
-#cards {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--bg);border-top:var(--border)}
-#cards .card {outline:1px solid var(--ink)}
-#cards .card {background:var(--white);position:relative;display:flex;flex-direction:column}
+#summary button {border:none;text-decoration:underline;background:none;padding:4px 10px;color:var(--yellow)}
+[data-theme='light'] #summary button {color:var(--ink)}
+#cards {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-top:var(--border)}
+#cards .card {outline:1px solid var(--line);background:var(--surface);position:relative;display:flex;flex-direction:column;transition:box-shadow .18s,background-color .15s}
+#cards .card:hover {box-shadow:inset 0 0 0 1px var(--yellow);z-index:1}
 #cards .empty {grid-column:1/-1;padding:50px;background:var(--bg)}
-#cards .pic {border:0;width:100%;padding:24px;aspect-ratio:1.35;overflow:hidden}
+#cards .pic {border:0;width:100%;padding:24px;aspect-ratio:1.35;overflow:hidden;background:var(--surface-alt)}
 #cards .pic img {width:100%;height:100%;object-fit:contain;transition:transform .22s}
 #cards .pic:hover img {transform:scale(1.055)}
 #cards .pin {position:absolute;right:12px;top:12px;padding:9px;z-index:2}
-#cards .discount {position:absolute;background:var(--red);font-size:12px;left:12px;top:12px;padding:5px 10px;font-weight:700;z-index:1}
+#cards .discount {position:absolute;background:var(--yellow);color:#080808;font-size:12px;left:12px;top:12px;padding:5px 10px;font-weight:700;z-index:1}
 #cards .copy {display:flex;flex:auto;flex-direction:column;align-items:flex-start;border-top:var(--border);padding:22px;gap:8px}
-:is(#shop,#modal) .brand {font-size:12px;letter-spacing:.06em;font-weight:700;text-transform:uppercase}
-#cards .name, #modal h2, #cards h2 {font:400 clamp(22px,2vw,32px)/1.1 var(--font-display);text-transform:uppercase;border:none;padding:0;text-align:left;margin:0}
-#cards .option {font-size:14px;margin-bottom:10px}
+:is(#shop,#modal) .brand {font-size:12px;letter-spacing:.06em;font-weight:700;text-transform:uppercase;color:var(--muted)}
+#cards .name, #modal h2, #cards h2 {font:400 clamp(22px,2vw,32px)/1.1 var(--font-display);text-transform:uppercase;border:none;padding:0;text-align:left;margin:0;background:transparent}
+#cards .name:hover {background:transparent;color:var(--yellow)}
+[data-theme='light'] #cards .name:hover {color:var(--ink);text-decoration:underline}
+#cards .option {font-size:14px;margin-bottom:10px;color:var(--muted)}
 :is(#shop,#modal) .prices {margin-top:auto;font-size:22px}
-:is(#shop,#modal) s {font-size:14px;margin-left:10px;color:#555}
+:is(#shop,#modal) s {font-size:14px;margin-left:10px;color:var(--muted)}
 :is(#shop,#modal) .availability {font-weight:700;font-size:12px;text-transform:uppercase;display:inline-block}
-:is(#shop,#modal) .availability::before {content:'';display:inline-block;width:9px;height:9px;margin-right:7px;background:#008752}
-:is(#shop,#modal) .out::before {background:var(--red)}
+:is(#shop,#modal) .availability::before {content:'';display:inline-block;width:9px;height:9px;margin-right:7px;background:#16a34a}
+:is(#shop,#modal) .out::before {background:#dc2626}
 :is(#shop,#modal) .low::before {background:var(--yellow)}
-#modal {width:min(920px,95vw);max-height:90dvh;border:var(--border);padding:clamp(20px,4vw,46px);overscroll-behavior:contain}
-#modal::backdrop {background:#0009}
+#modal {width:min(920px,95vw);max-height:90dvh;border:1.5px solid var(--yellow);padding:clamp(20px,4vw,46px);overscroll-behavior:contain;background:var(--surface);color:var(--ink)}
+#modal::backdrop {background:rgba(8,8,8,.78)}
 #modal.slim {width:min(470px,95vw)}
-#modal .close {position:absolute;right:0;top:0;padding:10px;border-width:0 0 1.5px 1.5px}
+#modal .close {position:absolute;right:0;top:0;padding:10px;border-width:0 0 1px 1px}
 #modal h2 {font-size:32px;margin:10px 24px 18px 0}
 #modal h3 {margin-top:32px;text-transform:uppercase}
 #modal .detail {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:26px}
-#modal .detail img {width:100%;object-fit:contain;max-height:340px;align-self:center}
+#modal .detail img {width:100%;object-fit:contain;max-height:340px;align-self:center;background:var(--surface-alt);padding:16px}
 #modal form,#modal label {display:grid;gap:8px}
 #modal form, #modal .primary {margin-top:16px}
 #modal .check {display:flex;align-items:center}
 #modal summary {cursor:pointer;font-weight:700;margin-top:24px}
 #modal table {width:100%;border-collapse:collapse;text-align:left}
 #modal td,#modal th {padding:12px;border:var(--border)}
-#modal th {background:#eee}
+#modal th {background:var(--surface-alt)}
 #modal .scroll {overflow:auto;margin:16px 0}
 #modal .compare td {min-width:170px}
-#modal .compare img {display:block;width:100%;max-height:145px;object-fit:contain}
+#modal .compare img {display:block;width:100%;max-height:145px;object-fit:contain;background:var(--surface-alt);padding:8px}
 #modal button[data-remove] {font-size:13px;margin-top:8px}
-#toast {position:fixed;bottom:24px;right:24px;background:var(--ink);color:white;padding:14px;font-weight:700;z-index:99}
+#toast {position:fixed;bottom:24px;right:3.2rem;background:var(--surface);color:var(--yellow);border:1.5px solid var(--yellow);padding:14px;font-weight:700;z-index:99}
 @media(max-width:970px) {
   #cards {grid-template-columns:repeat(3,minmax(0,1fr))}
   #shop .query {flex-basis:100%}

@@ -24,12 +24,23 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->brandName('GenZpc')
+            ->brandName('GenZpc Admin')
             ->path('admin')
             ->domain(config('foundation.staff'))
             ->authGuard('staff')
+            ->sidebarCollapsibleOnDesktop()
             ->colors([
                 'primary' => Color::Amber,
+            ])
+            ->navigationGroups([
+                'Catalogue & Stock',
+                'PC Builder & Compatibility',
+                'Orders & Fulfilment',
+                'Promotions & Shipping',
+                'Customer Service',
+                'Data & Accounting',
+                'Content & Marketing',
+                'Staff & Governance',
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

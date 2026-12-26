@@ -12,10 +12,13 @@ use Filament\Forms\Components\TextInput;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class CategoryResource extends StaffResource
 {
     protected static ?string $model = Category::class;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Catalogue & Stock';
 
     protected static ?int $navigationSort = 2;
 

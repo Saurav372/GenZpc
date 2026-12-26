@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,27 +8,71 @@
   <link rel="stylesheet" href="/home/fonts.css">
   <link rel="stylesheet" href="/home/home.css">
   <link rel="stylesheet" href="/shop.css">
-<link rel="stylesheet" href="/home/build.css">
+  <link rel="stylesheet" href="/home/build.css">
 </head>
 <body>
+  <div class="ambient-drift" aria-hidden="true"></div>
+
+  <aside class="scroll-ruler" aria-hidden="true">
+    <div class="ruler-ticks">
+      <div class="ruler-tick major"><span>0</span></div>
+      <div class="ruler-tick"></div>
+      <div class="ruler-tick major"><span>10</span></div>
+      <div class="ruler-tick"></div>
+      <div class="ruler-tick major"><span>20</span></div>
+      <div class="ruler-tick"></div>
+      <div class="ruler-tick major"><span>30</span></div>
+      <div class="ruler-tick"></div>
+      <div class="ruler-tick major"><span>40</span></div>
+      <div class="ruler-tick"></div>
+      <div class="ruler-tick major"><span>50</span></div>
+      <div class="ruler-tick"></div>
+      <div class="ruler-tick major"><span>60</span></div>
+      <div class="ruler-tick"></div>
+      <div class="ruler-tick major"><span>70</span></div>
+      <div class="ruler-tick"></div>
+      <div class="ruler-tick major"><span>80</span></div>
+      <div class="ruler-tick"></div>
+      <div class="ruler-tick major"><span>90</span></div>
+      <div class="ruler-tick"></div>
+      <div class="ruler-tick major"><span>100</span></div>
+      <div class="ruler-marker" id="scrollRulerMarker">0%</div>
+    </div>
+  </aside>
+
   <div class="site-frame">
-    <!-- TOP NAVIGATION BAR -->
+    <!-- GLOBAL TOP NAVIGATION BAR -->
     <header class="top-nav">
-      <button class="nav-cell nav-logo" data-route="home" aria-label="GENZPC Home">GENZPC.</button>
-      <div class="nav-cell nav-tagline">CUSTOM PC &amp;<br>GAMING<br>HARDWARE</div>
-      <button class="nav-cell nav-link" data-route="builds">BUILDS</button>
-      <button class="nav-cell nav-link" data-route="about">ABOUT</button>
-      <button class="nav-cell nav-link" data-route="catalog">CATALOG</button>
-      <button class="nav-cell nav-link" data-route="guides">GUIDES</button>
-      <button class="nav-cell nav-link" data-route="contact">CONTACT</button>
-      <button class="nav-cell nav-link nav-util" data-do="cart">CART (0)</button>
-      <button class="nav-cell nav-link nav-util" data-do="wish" aria-label="Wishlist">♡ 0</button>
-      <button class="nav-cell nav-link nav-util" data-do="saved">SAVED</button>
-      <button class="nav-cell nav-link nav-util" data-do="account">SIGN IN</button>
-      <button class="nav-cell nav-cta" data-route="builder">
-        <span>BUILD<br>YOUR PC</span>
-        <span>&#8599;</span>
+      <button class="nav-cell nav-logo" data-route="home" aria-label="GENZPC Home">
+        <span class="sr-only-brand">GENZPC.</span>
+        <svg class="brand-emblem" viewBox="0 0 380 86" fill="none" aria-hidden="true">
+          <path class="emblem-frame" d="M8 29L25 12H372V57L355 74H8V29Z" fill="none" stroke-width="2.5"/>
+          <rect class="emblem-gold" x="304" y="8" width="68" height="6"/>
+          <rect class="emblem-gold" x="8" y="72" width="68" height="6"/>
+          <text class="emblem-white" x="132" y="45" text-anchor="middle" font-family="'Space Grotesk', Arial, sans-serif" font-weight="700" font-size="29" letter-spacing="10" stroke="none">GEN</text>
+          <text class="emblem-gold emblem-gold-text" x="262" y="45" text-anchor="middle" font-family="'Space Grotesk', Arial, sans-serif" font-weight="700" font-size="29" letter-spacing="10" stroke="none">Z PC</text>
+          <text class="emblem-sub" x="190" y="64" text-anchor="middle" font-family="'Space Grotesk', Arial, sans-serif" font-weight="600" font-size="9.5" letter-spacing="4" stroke="none">THE NEXT GEN STANDARD</text>
+        </svg>
       </button>
+      <div class="nav-cell nav-tagline">CUSTOM PC &amp;<br>GAMING HARDWARE</div>
+      <div class="nav-links-group">
+        <button class="nav-cell nav-link" data-route="builds">BUILDS</button>
+        <button class="nav-cell nav-link" data-route="about">ABOUT</button>
+        <button class="nav-cell nav-link" data-route="catalog">CATALOG</button>
+        <button class="nav-cell nav-link" data-route="guides">GUIDES</button>
+        <button class="nav-cell nav-link" data-route="contact">CONTACT</button>
+      </div>
+      <div class="nav-actions-group">
+        <button class="nav-cell theme-toggle" type="button" data-theme-toggle aria-label="Toggle Dark and Light mode">&#9728; LIGHT</button>
+        <button class="nav-cell nav-link nav-util" data-do="cart">CART (0)</button>
+        <button class="nav-cell nav-link nav-util" data-do="wish" aria-label="Wishlist">♡ 0</button>
+        <button class="nav-cell nav-link nav-util" data-do="saved">SAVED</button>
+        <button class="nav-cell nav-link nav-util" data-do="account">SIGN IN</button>
+        <button class="nav-cell nav-cta glow-target" data-route="builder">
+          <span>BUILD YOUR PC</span>
+          <span>&#8594;</span>
+        </button>
+      </div>
       <button class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false">MENU &#9776;</button>
     </header>
 
@@ -39,48 +83,69 @@
       <button data-route="catalog">CATALOG <span>&#8599;</span></button>
       <button data-route="guides">GUIDES <span>&#8599;</span></button>
       <button data-route="contact">CONTACT <span>&#8599;</span></button>
+      <button data-route="faqs">FAQS <span>&#8599;</span></button>
       <button data-do="cart">CART (0) <span>&#8599;</span></button>
       <button data-do="wish">WISHLIST · 0 <span>&#8599;</span></button>
       <button data-do="saved">SAVED BUILDS <span>&#8599;</span></button>
       <button data-do="account">SIGN IN <span>&#8599;</span></button>
-      <button class="mobile-cta" data-route="builder">BUILD YOUR PC <span>&#8599;</span></button>
+      <button type="button" data-theme-toggle>&#9728; LIGHT</button>
+      <button class="mobile-cta" data-route="builder">BUILD YOUR PC <span>&gt;</span></button>
     </nav>
 
     <main>
-<section id="view-builder" class="view-section">
-<div class="bench">
-<div class="studio">
-<div class="studioTop"><span>GENZPC / ASSEMBLY</span><span id="installed"></span></div>
-<div id="machine" aria-label="Drag to rotate your PC"></div>
-</div>
-<div class="picker">
-<div class="buildTitle"><h1>BUILD YOUR PC.</h1><strong id="total"></strong></div>
-<div id="slots"></div>
-<div id="choices"></div>
-<div id="checks" role="status"></div>
-<div id="buildActions"></div>
-</div>
-</div></section>
-<section id="view-bag" class="view-section"><div class="bag"><div class="shopNav"></div><div id="bagContents"></div></div></section>
+      <!-- PC BUILDER -->
+      <section id="view-builder" class="view-section">
+        <div class="bench">
+          <div class="studio">
+            <div class="studioTop"><span>GENZPC / ASSEMBLY</span><span id="installed"></span></div>
+            <div id="machine" aria-label="Drag to rotate your PC"></div>
+          </div>
+          <div class="picker">
+            <div class="buildTitle"><h1>BUILD YOUR PC.</h1><strong id="total"></strong></div>
+            <div id="slots"></div>
+            <div id="choices"></div>
+            <div id="checks" role="status"></div>
+            <div id="buildActions"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAG (CART / WISHLIST / SAVED) -->
+      <section id="view-bag" class="view-section">
+        <div class="bag">
+          <div class="shopNav"></div>
+          <div id="bagContents"></div>
+        </div>
+      </section>
+
       <!-- 1. HOME PAGE -->
       <section id="view-home" class="view-section active">
         <div class="hero-grid">
           <div class="hero-left">
-            <h1 class="hero-headline">
-              BUILT FOR<br>
-              GAMERS.<br>
-              MADE FOR<br>
-              CREATORS.
-            </h1>
+            <div>
+              <div class="hero-eyebrow"><span class="yellow-bullet"></span> THE NEXT GEN STANDARD / 2026</div>
+              <h1 class="hero-headline">
+                BUILT FOR<br>
+                GAMERS.<br>
+                MADE FOR<br>
+                CREATORS.
+              </h1>
+            </div>
             <div style="display:flex; flex-direction:column; gap:18px;">
               <div class="hero-micro-row">
                 <span class="yellow-bullet"></span>
-                <span>CUSTOM RIGS. COMPONENTS. PERIPHERALS.</span>
+                <span>CUSTOM RIGS, COMPONENTS, PERIPHERALS.</span>
               </div>
-              <button class="btn-brutal" data-route="builds">
-                <span>EXPLORE BUILDS</span>
-                <span>&#8599;</span>
-              </button>
+              <div class="hero-cta-row">
+                <button class="btn-brutal yellow glow-target" data-route="builds">
+                  <span>EXPLORE BUILDS</span>
+                  <span>&#8594;</span>
+                </button>
+                <button class="btn-brutal glow-target" data-route="contact">
+                  <span>CUSTOM SPEC</span>
+                  <span>&#8594;</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -89,17 +154,18 @@
               <p class="hero-subtext">
                 YOUR COMPLETE PC &amp; GAMING TECHNOLOGY DESTINATION. PLAY WITHOUT LIMITS.
               </p>
-              <div class="hero-icon-strip">
-                <button class="icon-plus-btn" id="brandSystemBtn" title="View Brand & Visual Consistency System">+</button>
-                <div class="red-globe-box" aria-hidden="true">
-                  <svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0B0B0B" stroke-width="1.8">
-                    <circle cx="32" cy="32" r="24" />
-                    <ellipse cx="32" cy="32" rx="11" ry="24" />
-                    <line x1="8" y1="32" x2="56" y2="32" />
-                    <path d="M12 20 C22 23, 42 23, 52 20" />
-                    <path d="M12 44 C22 41, 42 41, 52 44" />
-                  </svg>
+              <div class="hero-telemetry">
+                <div class="telemetry-card glow-target">
+                  <span class="telemetry-value">4–6 HR DELHI/NCR DELIVERY</span>
+                  <span class="telemetry-label">EXPRESS DISPATCH</span>
                 </div>
+                <div class="telemetry-card glow-target">
+                  <span class="telemetry-value">100% SEALED GENUINE PARTS</span>
+                  <span class="telemetry-label">AUTHENTICITY</span>
+                </div>
+              </div>
+              <div class="hero-icon-strip">
+                <button class="icon-plus-btn glow-target" id="brandSystemBtn" title="View Brand &amp; Visual Consistency System">+</button>
               </div>
             </div>
             <div class="hero-media-frame">
@@ -108,20 +174,44 @@
           </div>
         </div>
 
-        <!-- TICKER / BANNER STRIP -->
+        <!-- 1.2 TICKER / STATUS BANNER STRIP -->
         <div class="ticker-strip">
-          <div class="ticker-year"><span>(2026)</span></div>
+          <div class="ticker-year"><span>[ NOW ] / (2026)</span></div>
           <div class="ticker-statement">
             <p>YOUR PASSION. YOUR PERFORMANCE.<br>YOUR TECHNOLOGY.</p>
             <span class="ticker-arrow">&#8594;</span>
           </div>
-          <button class="ticker-status" data-route="contact">
+          <button class="ticker-status glow-target" data-route="contact">
             <span>CUSTOM BUILDS<br>OPEN</span>
             <div class="status-dot-row"><span class="status-dot"></span></div>
           </button>
         </div>
 
-        <!-- FEATURED BUILDS SECTION -->
+        <!-- 1.3 KEY STATS BENTO STRIP -->
+        <div class="bento-strip">
+          <div class="bento-cell glow-target">
+            <span class="bento-kicker">01 / PRICING</span>
+            <div class="bento-title">BEST VALUE</div>
+            <p class="bento-desc">Better Pricing Than Competitors</p>
+          </div>
+          <div class="bento-cell glow-target">
+            <span class="bento-kicker">02 / DELIVERY</span>
+            <div class="bento-title">4–6 HRS</div>
+            <p class="bento-desc">Delhi/NCR Express Delivery (+ Pan-India Shipping)</p>
+          </div>
+          <div class="bento-cell glow-target">
+            <span class="bento-kicker">03 / VALIDATION</span>
+            <div class="bento-title">QC TESTED</div>
+            <p class="bento-desc">Thermal &amp; Stability Stress-Test on Every PC</p>
+          </div>
+          <div class="bento-cell glow-target">
+            <span class="bento-kicker">04 / WARRANTY</span>
+            <div class="bento-title">100% GENUINE</div>
+            <p class="bento-desc">Sealed Hardware (GST Invoice &amp; Brand Warranty)</p>
+          </div>
+        </div>
+
+        <!-- 1.4 FEATURED BUILDS SECTION -->
         <div class="featured-grid">
           <div class="featured-sidebar">
             <div>
@@ -135,46 +225,86 @@
           </div>
 
           <div class="featured-rows">
-            <div class="build-row" data-build-id="01">
+            <div class="build-row glow-target" data-build-id="01">
               <div class="build-num">01</div>
               <div class="build-meta">
                 <div class="build-row-title">APEX GAMING<br>RIGS</div>
-                <div class="build-row-cat">HIGH-FPS /<br>IMMERSIVE PLAY</div>
+                <div class="build-row-cat">HIGH-FPS / IMMERSIVE PLAY</div>
+                <p class="build-row-summary">Esports &amp; 1080p/1440p/4K builds starting from ₹50,000+.</p>
               </div>
               <div class="build-thumb">
                 <img src="/home/apex.png" alt="Apex Gaming Rig" />
               </div>
             </div>
 
-            <div class="build-row is-red" data-build-id="02">
+            <div class="build-row glow-target" data-build-id="02">
               <div class="build-num">02</div>
               <div class="build-meta">
                 <div class="build-row-title">CREATOR<br>WORKSTATIONS</div>
-                <div class="build-row-cat">RENDER / EDIT /<br>STREAM</div>
+                <div class="build-row-cat">RENDER / EDIT / STREAM</div>
+                <p class="build-row-summary">Multi-core editing, 3D &amp; streaming workstations starting from ₹90,000+.</p>
               </div>
               <div class="build-thumb">
                 <img src="/home/creator.png" alt="Creator Workstation Setup" />
               </div>
             </div>
 
-            <div class="build-row" data-build-id="03">
+            <div class="build-row glow-target" data-build-id="03">
               <div class="build-num">03</div>
               <div class="build-meta">
                 <div class="build-row-title">BESPOKE<br>CUSTOM BUILDS</div>
-                <div class="build-row-cat">TAILORED TO<br>YOUR BUDGET</div>
+                <div class="build-row-cat">TAILORED TO YOUR BUDGET</div>
+                <p class="build-row-summary">Hand-picked around target budget, desk footprint, and aesthetic direction.</p>
               </div>
               <div class="build-thumb">
                 <img src="/home/bespoke.png" alt="Bespoke Custom PC Hardware" />
               </div>
             </div>
+
+            <div class="build-row glow-target" data-build-id="04">
+              <div class="build-num">04</div>
+              <div class="build-meta">
+                <div class="build-row-title">AI, THREADRIPPER &amp; XEON WORKSTATIONS</div>
+                <div class="build-row-cat">ENTERPRISE / 3D / LOCAL AI</div>
+                <p class="build-row-summary">Multi-GPU &amp; ECC memory ready for LLM training, rendering, CAD &amp; 24/7 studio workloads.</p>
+              </div>
+              <div class="build-thumb">
+                <img src="/home/tower.png" alt="AI and Threadripper Workstation" />
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- BRAND PHILOSOPHY & OFFERINGS SPLIT SECTION -->
+        <!-- 1.5 BUILD ARCHITECTURE (3-COLUMN HAIRLINE CARDS) -->
+        <section class="arch-section" aria-label="Build architecture">
+          <div class="arch-header">
+            <span class="yellow-bullet"></span>
+            <span>02 / BUILD ARCHITECTURE — FROM SPEC TO PLAY.</span>
+          </div>
+          <div class="arch-grid">
+            <div class="arch-card glow-target">
+              <div class="arch-step">01</div>
+              <div class="arch-title">SPEC &amp; ADVISE</div>
+              <p class="arch-desc">Tell us your games, creative software, or budget. We balance CPU, GPU, memory, and airflow with zero bottlenecking or upselling.</p>
+            </div>
+            <div class="arch-card is-featured glow-target">
+              <div class="arch-step">02</div>
+              <div class="arch-title">BUILD &amp; TUNE</div>
+              <p class="arch-desc">Precision assembly using factory-sealed components, clean cable routing, XMP/EXPO profiling, BIOS tuning, and thermal/stability stress tests.</p>
+            </div>
+            <div class="arch-card glow-target">
+              <div class="arch-step">03</div>
+              <div class="arch-title">PLAY &amp; CREATE</div>
+              <p class="arch-desc">Hand-delivered in 4–6 hours across Delhi/NCR or double-boxed Pan-India insured shipping with GST invoice and recorded serial sheet.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 1.6 BRAND PHILOSOPHY & OFFERINGS SPLIT SECTION -->
         <div class="split-section">
           <div class="asterisk-cell">
             <div class="asterisk-box" aria-hidden="true">
-              <svg width="92" height="92" viewBox="0 0 100 100" fill="#0B0B0B">
+              <svg width="92" height="92" viewBox="0 0 100 100" fill="currentColor">
                 <rect x="42" y="5" width="16" height="90" />
                 <rect x="5" y="42" width="90" height="16" />
                 <rect x="42" y="5" width="16" height="90" transform="rotate(45 50 50)" />
@@ -186,10 +316,10 @@
           <div class="philosophy-cell">
             <h2 class="philosophy-headline">BUILT TO<br>PERFORM.</h2>
             <p class="philosophy-copy">
-              WE DELIVER TRANSPARENCY, QUALITY HARDWARE, AND HONEST GUIDANCE. FROM YOUR FIRST SETUP TO YOUR ULTIMATE BATTLESTATION, WE ENGINEER SYSTEMS THAT DELIVER REAL VALUE.
+              WE DELIVER TRANSPARENT PRICING, QUALITY HARDWARE, HONEST HARDWARE PAIRING, AND 4–6 HR DELHI/NCR EXPRESS DELIVERY. FROM YOUR FIRST SETUP TO YOUR ULTIMATE BATTLESTATION, WE ENGINEER SYSTEMS THAT DELIVER REAL VALUE.
             </p>
-            <button class="sidebar-link" data-route="about" style="max-width: 210px;">
-              <span>OUR COMMITMENT</span>
+            <button class="sidebar-link" data-route="about" style="max-width: 220px;">
+              <span>OUR COMMITMENT &gt;</span>
               <span>&#8599;</span>
             </button>
           </div>
@@ -278,27 +408,25 @@
           </p>
         </div>
 
-        <div style="padding: 22px 32px; border-bottom: var(--border); background: #EFEFEB; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">
-          WHY CHOOSE GENZPC — 4 PILLARS
-        </div>
+        <div class="section-bar">WHY CHOOSE GENZPC — 4 PILLARS</div>
 
         <div class="grid-4">
-          <div class="grid-4-cell">
+          <div class="grid-4-cell glow-target">
             <div class="grid-4-num">01</div>
             <div class="grid-4-title">HONEST GUIDANCE</div>
             <p class="grid-4-desc">Straightforward advice to help you choose the exact hardware you need—no unnecessary upselling.</p>
           </div>
-          <div class="grid-4-cell">
+          <div class="grid-4-cell glow-target">
             <div class="grid-4-num">02</div>
             <div class="grid-4-title">CURATED HARDWARE</div>
             <p class="grid-4-desc">Every processor, graphics card, and component is carefully selected for proven reliability.</p>
           </div>
-          <div class="grid-4-cell">
+          <div class="grid-4-cell glow-target">
             <div class="grid-4-num">03</div>
             <div class="grid-4-title">VALUE ENGINEERED</div>
             <p class="grid-4-desc">Performance and value-focused configurations built to maximize output within your budget.</p>
           </div>
-          <div class="grid-4-cell">
+          <div class="grid-4-cell glow-target">
             <div class="grid-4-num">04</div>
             <div class="grid-4-title">CUSTOMER FIRST</div>
             <p class="grid-4-desc">Dedicated support and transparency from initial consultation to post-build setup.</p>
@@ -318,13 +446,58 @@
           </p>
         </div>
 
+        <div class="catalog-grid-view">
+          <button type="button" class="catalog-card glow-target" data-catalog-cat="builds">
+            <div class="catalog-card-num">01</div>
+            <div>
+              <h2 class="catalog-card-title">GAMING PCS</h2>
+              <p class="catalog-card-desc">Competitive esports and 1440p/4K rigs engineered for sustained frame rates and low thermals.</p>
+            </div>
+          </button>
+          <button type="button" class="catalog-card glow-target" data-catalog-cat="builder">
+            <div class="catalog-card-num">02</div>
+            <div>
+              <h2 class="catalog-card-title">CUSTOM PC BUILDS</h2>
+              <p class="catalog-card-desc">100% custom-configured builds with live compatibility checks and 3D inspection.</p>
+            </div>
+          </button>
+          <button type="button" class="catalog-card glow-target" data-catalog-cat="builds">
+            <div class="catalog-card-num">03</div>
+            <div>
+              <h2 class="catalog-card-title">CREATOR &amp; WORKSTATION PCS</h2>
+              <p class="catalog-card-desc">Threadripper, Xeon, and multi-GPU workstations built for 4K editing, 3D rendering, CAD, and local AI.</p>
+            </div>
+          </button>
+          <button type="button" class="catalog-card glow-target" data-catalog-cat="shop">
+            <div class="catalog-card-num">04</div>
+            <div>
+              <h2 class="catalog-card-title">PC COMPONENTS</h2>
+              <p class="catalog-card-desc">Factory-sealed processors, GPUs, motherboards, DDR5 memory, NVMe SSDs, PSUs, and cooling.</p>
+            </div>
+          </button>
+          <button type="button" class="catalog-card glow-target" data-catalog-cat="shop">
+            <div class="catalog-card-num">05</div>
+            <div>
+              <h2 class="catalog-card-title">GAMING PERIPHERALS</h2>
+              <p class="catalog-card-desc">Mechanical keyboards, precision gaming mice, studio headsets, and high-refresh monitors.</p>
+            </div>
+          </button>
+          <button type="button" class="catalog-card glow-target" data-catalog-cat="shop">
+            <div class="catalog-card-num">06</div>
+            <div>
+              <h2 class="catalog-card-title">PC ACCESSORIES</h2>
+              <p class="catalog-card-desc">Sleeved cables, vertical GPU mounts, thermal pastes, fan controllers, and desk essentials.</p>
+            </div>
+          </button>
+        </div>
+
         <section id="shop" aria-label="Shop components">
           <div class="bar">
             <label class="query"><svg><use href="#search"/></svg><input type="search" id="query" aria-label="Search components" placeholder="Search components, brands or specs"></label>
             <div class="tools">
-            <button id="compareBtn"><svg><use href="#compare"/></svg>Compare <b id="count">0</b></button>
-            <button id="filter" aria-label="Filters"><svg><use href="#filters"/></svg>Filters<span id="applied"></span></button><select aria-label="Sort products" id="sort"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="rating">Top rated</option><option value="az">Name: A–Z</option></select>
-            <a href="/account" aria-label="Account"><svg><use href="#account"/></svg></a>
+              <button id="compareBtn"><svg><use href="#compare"/></svg>Compare <b id="count">0</b></button>
+              <button id="filter" aria-label="Filters"><svg><use href="#filters"/></svg>Filters<span id="applied"></span></button><select aria-label="Sort products" id="sort"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="rating">Top rated</option><option value="az">Name: A–Z</option></select>
+              <a href="/account" aria-label="Account"><svg><use href="#account"/></svg></a>
             </div>
           </div>
           <div class="chips" id="categories"></div>
@@ -333,7 +506,7 @@
         </section>
       </section>
 
-      <!-- BUILDS SHOWCASE PAGE -->
+      <!-- 4. BUILDS SHOWCASE PAGE -->
       <section id="view-builds" class="view-section">
         <div class="page-hero">
           <div>
@@ -346,54 +519,69 @@
         </div>
 
         <div class="featured-rows" style="border-bottom: var(--border);">
-          <div class="build-row" data-build-id="01">
+          <div class="build-row glow-target" data-build-id="01">
             <div class="build-num">01</div>
             <div class="build-meta">
-              <div class="build-row-title">APEX GAMING RIGS</div>
-              <div class="build-row-cat">HIGH-FPS / IMMERSIVE PLAY — ESPORTS &amp; 4K AAA READY</div>
-              <button class="btn-brutal yellow" type="button" data-prefill="GAMING" style="margin-top:8px;">
-                <span>SPEC THIS TIER</span>
-                <span>&#8599;</span>
-              </button>
+              <div class="build-row-title">TIER 01 · APEX GAMING RIGS</div>
+              <div class="build-row-cat">STARTING FROM ₹50,000+ (ESPORTS &amp; 1080P/1440P/4K)</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+                <button class="btn-brutal yellow" type="button" data-prefill="GAMING"><span>SPEC THIS TIER</span><span>&#8599;</span></button>
+                <button class="btn-brutal" type="button" data-route="builder"><span>OPEN 3D BUILDER</span><span>&gt;</span></button>
+              </div>
             </div>
             <div class="build-thumb">
               <img src="/home/apex.png" alt="Apex Gaming Rig" />
             </div>
           </div>
 
-          <div class="build-row is-red" data-build-id="02">
+          <div class="build-row is-highlight glow-target" data-build-id="02">
             <div class="build-num">02</div>
             <div class="build-meta">
-              <div class="build-row-title">CREATOR WORKSTATIONS</div>
-              <div class="build-row-cat">RENDER / EDIT / STREAM — WHISPER-QUIET THERMALS</div>
-              <button class="btn-brutal" type="button" data-prefill="WORKSTATION" style="margin-top:8px;">
-                <span>SPEC THIS TIER</span>
-                <span>&#8599;</span>
-              </button>
+              <div class="build-row-title">TIER 02 · CREATOR WORKSTATIONS</div>
+              <div class="build-row-cat">STARTING FROM ₹90,000+ (EDITING, 3D &amp; STREAMING)</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+                <button class="btn-brutal yellow" type="button" data-prefill="WORKSTATION"><span>SPEC THIS TIER</span><span>&#8599;</span></button>
+                <button class="btn-brutal" type="button" data-route="builder"><span>OPEN 3D BUILDER</span><span>&gt;</span></button>
+              </div>
             </div>
             <div class="build-thumb">
               <img src="/home/creator.png" alt="Creator Workstation" />
             </div>
           </div>
 
-          <div class="build-row" data-build-id="03">
+          <div class="build-row glow-target" data-build-id="03">
             <div class="build-num">03</div>
             <div class="build-meta">
-              <div class="build-row-title">BESPOKE CUSTOM BUILDS</div>
-              <div class="build-row-cat">TAILORED TO YOUR BUDGET — ZERO BLOAT, FULL TRANSPARENCY</div>
-              <button class="btn-brutal yellow" type="button" data-prefill="CONTENT CREATION" style="margin-top:8px;">
-                <span>SPEC THIS TIER</span>
-                <span>&#8599;</span>
-              </button>
+              <div class="build-row-title">TIER 03 · BESPOKE CUSTOM BUILDS</div>
+              <div class="build-row-cat">CUSTOM FROM ₹45,000+ (OR QUOTE ON REQUEST)</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+                <button class="btn-brutal yellow" type="button" data-prefill="CONTENT CREATION"><span>SPEC THIS TIER</span><span>&#8599;</span></button>
+                <button class="btn-brutal" type="button" data-route="builder"><span>OPEN 3D BUILDER</span><span>&gt;</span></button>
+              </div>
             </div>
             <div class="build-thumb">
               <img src="/home/bespoke.png" alt="Bespoke Custom Build" />
             </div>
           </div>
+
+          <div class="build-row is-highlight glow-target" data-build-id="04">
+            <div class="build-num">04</div>
+            <div class="build-meta">
+              <div class="build-row-title">TIER 04 · AI, THREADRIPPER &amp; XEON WORKSTATIONS</div>
+              <div class="build-row-cat">QUOTE ON REQUEST (ENTERPRISE &amp; GST INVOICING AVAILABLE)</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+                <button class="btn-brutal yellow" type="button" data-prefill="WORKSTATION"><span>REQUEST ENTERPRISE QUOTE</span><span>&#8599;</span></button>
+                <button class="btn-brutal" type="button" data-route="builder"><span>OPEN 3D BUILDER</span><span>&gt;</span></button>
+              </div>
+            </div>
+            <div class="build-thumb">
+              <img src="/home/tower.png" alt="AI Threadripper Xeon Workstation" />
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- GUIDES & BRAND CONSISTENCY PAGE -->
+      <!-- 5. GUIDES & BRAND CONSISTENCY PAGE -->
       <section id="view-guides" class="view-section">
         <div class="page-hero">
           <div>
@@ -401,53 +589,58 @@
             <h1 class="page-h1">PLAY WITHOUT<br>LIMITS.</h1>
           </div>
           <p class="page-intro">
-            OFFICIAL GENZPC TAGLINES, VISUAL CONSISTENCY TOKENS, AND HARDWARE SELECTION PRINCIPLES FOR CLIENT REVIEW.
+            OFFICIAL GENZPC LOGO, DARK/LIGHT EDITORIAL TOKENS, AND HAIRLINE BENTO RULES FOR CLIENT REVIEW.
           </p>
         </div>
 
         <div class="grid-2">
           <div class="grid-cell">
-            <span class="cell-tag yellow">BRAND TAGLINES (STICKERS &amp; BANNERS)</span>
+            <span class="cell-tag yellow">BRAND TAGLINES</span>
             <div style="display:flex; flex-direction:column; gap:14px; margin-top:8px;">
-              <div style="border:var(--border); padding:16px; background:var(--white); font-weight:700; text-transform:uppercase;">
+              <div style="border:var(--border); padding:16px; background:var(--surface); font-weight:700; text-transform:uppercase;">
                 01 / GENZPC – BUILT FOR GAMERS. MADE FOR CREATORS.
               </div>
-              <div style="border:var(--border); padding:16px; background:var(--white); font-weight:700; text-transform:uppercase;">
+              <div style="border:var(--border); padding:16px; background:var(--surface); font-weight:700; text-transform:uppercase;">
                 02 / YOUR PASSION. YOUR PERFORMANCE. YOUR TECHNOLOGY.
               </div>
-              <div style="border:var(--border); padding:16px; background:var(--red); font-weight:700; text-transform:uppercase;">
+              <div style="border:var(--border); padding:16px; background:var(--yellow); color:#080808; font-weight:700; text-transform:uppercase;">
                 03 / PLAY WITHOUT LIMITS.
               </div>
             </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;">
+              <button type="button" class="btn-brutal" data-route="faqs"><span>READ FAQS</span><span>&#8599;</span></button>
+              <button type="button" class="btn-brutal" data-route="warranty"><span>WARRANTY POLICY</span><span>&#8599;</span></button>
+              <button type="button" class="btn-brutal" data-route="shipping"><span>SHIPPING &amp; RETURNS</span><span>&#8599;</span></button>
+            </div>
           </div>
           <div class="grid-cell">
-            <span class="cell-tag">VISUAL CONSISTENCY TOKENS</span>
+            <span class="cell-tag">OFFICIAL BRAND TOKENS</span>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:8px;">
-              <div style="border:var(--border); padding:14px; background:#F8F8F6;">
-                <div style="font-size:11px; font-weight:700;">PAPER / BG</div>
-                <div style="font-family:var(--font-display); font-size:24px;">#F8F8F6</div>
+              <div style="border:var(--border); padding:14px; background:#080808; color:#FFFFFF;">
+                <div style="font-size:11px; font-weight:700;">PITCH BLACK</div>
+                <div style="font-family:var(--font-display); font-size:24px;">#080808</div>
               </div>
-              <div style="border:var(--border); padding:14px; background:#0B0B0B; color:#F8F8F6;">
-                <div style="font-size:11px; font-weight:700;">INK / GRID</div>
-                <div style="font-family:var(--font-display); font-size:24px;">#0B0B0B</div>
+              <div style="border:var(--border); padding:14px; background:#141414; color:#FFFFFF;">
+                <div style="font-size:11px; font-weight:700;">CHARCOAL SURFACE</div>
+                <div style="font-family:var(--font-display); font-size:24px;">#141414</div>
               </div>
-              <div style="border:var(--border); padding:14px; background:#FFE500;">
-                <div style="font-size:11px; font-weight:700;">CTA YELLOW</div>
-                <div style="font-family:var(--font-display); font-size:24px;">#FFE500</div>
+              <div style="border:var(--border); padding:14px; background:#FFD400; color:#080808;">
+                <div style="font-size:11px; font-weight:700;">BRAND YELLOW-GOLD</div>
+                <div style="font-family:var(--font-display); font-size:24px;">#FFD400</div>
               </div>
-              <div style="border:var(--border); padding:14px; background:#FF3B1D;">
-                <div style="font-size:11px; font-weight:700;">ACCENT RED</div>
-                <div style="font-family:var(--font-display); font-size:24px;">#FF3B1D</div>
+              <div style="border:var(--border); padding:14px; background:#FFFFFF; color:#080808;">
+                <div style="font-size:11px; font-weight:700;">CRISP WHITE</div>
+                <div style="font-family:var(--font-display); font-size:24px;">#FFFFFF</div>
               </div>
             </div>
-            <p style="font-size:12px; font-weight:600; text-transform:uppercase; margin:16px 0 0;">
-              TYPOGRAPHY: ANTON (DISPLAY ALL CAPS) + SPACE GROTESK (UI &amp; GRID COPY) • 1.5PX SOLID BORDERS • 0PX RADIUS
+            <p style="font-size:12px; font-weight:600; text-transform:uppercase; margin:16px 0 0; color:var(--muted);">
+              EDITORIAL HAIRLINE GRID (DARK &amp; LIGHT) · GEOMETRIC SANS-SERIF (SPACE GROTESK) + ANTON DISPLAY · 0PX RADIUS
             </p>
           </div>
         </div>
       </section>
 
-      <!-- 4. BUILD YOUR PC / CONTACT PAGE -->
+      <!-- 6. BUILD YOUR PC / CONTACT PAGE -->
       <section id="view-contact" class="view-section">
         <div class="page-hero">
           <div>
@@ -469,7 +662,7 @@
 
               <div class="form-field">
                 <label class="form-label" for="fieldContact">02 / EMAIL / PHONE</label>
-                <input class="form-input" id="fieldContact" type="text" placeholder="YOU@DOMAIN.COM OR +91 98XXX XXXXX" required />
+                <input class="form-input" id="fieldContact" type="text" placeholder="genzpc26@gmail.com OR +91 98736 55611" required />
               </div>
 
               <div class="form-field">
@@ -483,8 +676,8 @@
               </div>
 
               <div class="form-field">
-                <label class="form-label" for="fieldBudget">04 / TARGET BUDGET</label>
-                <input class="form-input" id="fieldBudget" type="text" placeholder="E.G. ₹1,20,000 / $1,500" required />
+                <label class="form-label" for="fieldBudget">04 / TARGET BUDGET (INR)</label>
+                <input class="form-input" id="fieldBudget" type="text" placeholder="E.G. ₹50,000 – ₹3,00,000+" required />
               </div>
 
               <div class="form-field">
@@ -492,9 +685,9 @@
                 <textarea class="form-textarea" id="fieldNotes" rows="4" placeholder="MENTION GAMES, SOFTWARE (BLENDER, PREMIERE), CASE SIZE, OR PREFERRED GPU/CPU"></textarea>
               </div>
 
-              <button type="submit" class="btn-brutal yellow">
+              <button type="submit" class="btn-brutal yellow glow-target">
                 <span>GET MY CUSTOM SPEC</span>
-                <span>&#8599;</span>
+                <span>&#8594;</span>
               </button>
             </form>
 
@@ -510,20 +703,129 @@
               <p style="font-size:13px; line-height:1.5; font-weight:600; text-transform:uppercase;">
                 EVERY CONSULTATION INCLUDES A LINE-BY-LINE PART BREAKDOWN, THERMAL &amp; BOTTLENECK CHECK, AND TRANSPARENT PRICING.
               </p>
+              <div style="margin-top:20px; padding-top:18px; border-top:var(--border); font-size:13px; line-height:1.65;">
+                <div><strong>EMAIL:</strong> genzpc26@gmail.com</div>
+                <div><strong>WHATSAPP / PHONE:</strong> +91 98736 55611</div>
+                <div><strong>STORE:</strong> 307, 3rd Floor, 93 Ashok Bhawan, Nehru Place, New Delhi - 110019</div>
+              </div>
             </div>
-            <div style="border-top:var(--border); padding-top:18px; font-size:12px; font-weight:700; text-transform:uppercase;">
-              STATUS: CUSTOM BUILDS OPEN &#9679;
+            <div style="border-top:var(--border); padding-top:18px; font-size:12px; font-weight:700; text-transform:uppercase; color:var(--yellow);">
+              STATUS: CUSTOM BUILDS OPEN &#9679; 4–6 HR DELHI/NCR DELIVERY
             </div>
           </aside>
         </div>
       </section>
+
+      <!-- EXTRA PAGE 1: FAQS -->
+      <section id="view-faqs" class="view-section">
+        <div class="page-hero">
+          <div>
+            <div class="page-kicker"><span class="yellow-bullet"></span> EXTRA / FAQS</div>
+            <h1 class="page-h1">FREQUENTLY<br>ASKED QUESTIONS.</h1>
+          </div>
+          <p class="page-intro">
+            PRE-SALE TRUST, TESTING STANDARDS, DELIVERY WINDOWS, AND PAYMENT CLARITY.
+          </p>
+        </div>
+
+        <div class="policy-grid">
+          <article class="policy-cell">
+            <h2>Q1 / QUOTE &amp; PRICING</h2>
+            <p>Use the Interactive PC Builder for live pricing or message us on WhatsApp (+91 98736 55611) for a transparent line-by-line GST quote.</p>
+          </article>
+          <article class="policy-cell">
+            <h2>Q2 / CUSTOM PARTS</h2>
+            <p>100% custom-configured builds with zero forced bundles. Every component is chosen for your exact workload and budget.</p>
+          </article>
+          <article class="policy-cell">
+            <h2>Q3 / GENUINE PARTS</h2>
+            <p>Every component is brand-new, factory-sealed, and delivered with an official GST invoice and manufacturer warranty.</p>
+          </article>
+          <article class="policy-cell">
+            <h2>Q4 / TESTING &amp; TUNING</h2>
+            <p>Clean cable management, XMP/EXPO memory profiling, and multi-hour thermal &amp; stability stress testing before dispatch.</p>
+          </article>
+          <article class="policy-cell">
+            <h2>Q5 / DELIVERY COVERAGE</h2>
+            <p>4–6 hour express delivery across Delhi/NCR post-QC, plus multi-layer double-boxed insured Pan-India shipping.</p>
+          </article>
+          <article class="policy-cell">
+            <h2>Q6 / PAYMENTS</h2>
+            <p>UPI, Net Banking, Cards, and GST bank transfers supported.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- EXTRA PAGE 2: WARRANTY & SUPPORT POLICY -->
+      <section id="view-warranty" class="view-section">
+        <div class="page-hero">
+          <div>
+            <div class="page-kicker"><span class="yellow-bullet"></span> EXTRA / WARRANTY &amp; SUPPORT</div>
+            <h1 class="page-h1">WARRANTY &amp;<br>SUPPORT POLICY.</h1>
+          </div>
+          <p class="page-intro">
+            OFFICIAL BRAND WARRANTY COVERAGE, SERIAL TRACKING, AND POST-BUILD TECHNICAL ASSISTANCE.
+          </p>
+        </div>
+
+        <div class="policy-grid">
+          <article class="policy-cell">
+            <h2>COMPONENT WARRANTY</h2>
+            <p>All parts carry official brand/manufacturer warranty (typically 1–5 years depending on the component).</p>
+          </article>
+          <article class="policy-cell">
+            <h2>SERIAL &amp; WARRANTY SHEET</h2>
+            <p>Every custom build is handed over with a recorded serial-number list alongside your official GST invoice for seamless claims.</p>
+          </article>
+          <article class="policy-cell">
+            <h2>POST-BUILD SUPPORT</h2>
+            <p>Free remote and WhatsApp troubleshooting (+91 98736 55611 / genzpc26@gmail.com) for setup, drivers, and diagnostics.</p>
+          </article>
+          <article class="policy-cell">
+            <h2>CARRY-IN / PICKUP SUPPORT</h2>
+            <p>Delhi/NCR RMA coordination and bench diagnostics at 307, 3rd Floor, 93 Ashok Bhawan, Nehru Place, New Delhi - 110019. Physical/liquid damage or unauthorized overclocking voids warranty.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- EXTRA PAGE 3: SHIPPING, RETURNS & CANCELLATION -->
+      <section id="view-shipping" class="view-section">
+        <div class="page-hero">
+          <div>
+            <div class="page-kicker"><span class="yellow-bullet"></span> EXTRA / SHIPPING &amp; RETURNS</div>
+            <h1 class="page-h1">SHIPPING, RETURNS<br>&amp; CANCELLATION.</h1>
+          </div>
+          <p class="page-intro">
+            EXPRESS DELHI/NCR HANDOVER, PAN-INDIA INSURED TRANSIT, AND DOA PROTECTION TERMS.
+          </p>
+        </div>
+
+        <div class="policy-grid">
+          <article class="policy-cell">
+            <h2>LOCAL DELIVERY (DELHI/NCR)</h2>
+            <p>4–6 hour express delivery window post-QC completion, or scheduled store pickup at Nehru Place, New Delhi.</p>
+          </article>
+          <article class="policy-cell">
+            <h2>PAN-INDIA INSURED SHIPPING</h2>
+            <p>Multi-layer foam protection inside double-boxed packaging with full transit insurance and live tracking ID.</p>
+          </article>
+          <article class="policy-cell">
+            <h2>UNBOXING VIDEO MANDATE</h2>
+            <p>A continuous, uncut unboxing video from sealed outer packaging is required for any transit damage or missing-item claims.</p>
+          </article>
+          <article class="policy-cell">
+            <h2>RETURNS &amp; CANCELLATION</h2>
+            <p><strong>Returns:</strong> Custom builds are non-returnable once dispatched, except DOA parts verified within 48 hours. <strong>Cancellation:</strong> Allowed before assembly begins; a restocking fee may apply after component unboxing.</p>
+          </article>
+        </div>
+      </section>
     </main>
 
-    <!-- PERSISTENT FOOTER -->
+    <!-- PERSISTENT GLOBAL FOOTER -->
     <footer class="site-footer">
-      <button class="footer-cta" data-route="contact">
+      <button class="footer-cta glow-target" data-route="contact">
         <span>LET'S BUILD<br>SOMETHING<br>POWERFUL.</span>
-        <span class="footer-cta-arrow">&#8599;</span>
+        <span class="footer-cta-arrow">&#8594;</span>
       </button>
 
       <div class="footer-newsletter">
@@ -537,13 +839,22 @@
       <div class="footer-socials">
         <div class="footer-label">FOLLOW US</div>
         <div class="social-links">
-          <button type="button" class="social-btn" data-social="Instagram">IG.</button>
-          <button type="button" class="social-btn" data-social="YouTube">YT.</button>
+          <a class="social-btn" href="https://www.instagram.com/genzpc26/" target="_blank" rel="noopener noreferrer">IG.</a>
+          <a class="social-btn" href="https://www.youtube.com/@GenzPC-O4U" target="_blank" rel="noopener noreferrer">YT.</a>
           <button type="button" class="social-btn" data-social="Discord">DC.</button>
-          <button type="button" class="social-btn" data-social="X">X.</button>
+          <a class="social-btn" href="https://x.com/GenzPC26" target="_blank" rel="noopener noreferrer">X.</a>
         </div>
       </div>
     </footer>
+
+    <div class="footer-legal-bar">
+      <div>307, 3RD FLOOR, 93 ASHOK BHAWAN, NEHRU PLACE, NEW DELHI - 110019 · GENZPC26@GMAIL.COM · +91 98736 55611</div>
+      <div class="footer-policy-links">
+        <button type="button" data-route="faqs">FAQS</button>
+        <button type="button" data-route="warranty">WARRANTY &amp; SUPPORT</button>
+        <button type="button" data-route="shipping">SHIPPING, RETURNS &amp; CANCELLATION</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL FOR RIG DETAILS & BRAND SYSTEM -->

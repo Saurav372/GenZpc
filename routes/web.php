@@ -1,5 +1,6 @@
 <?php
 
+use App\AdminExportService;
 use App\Http\Controllers\BuildController;
 use App\Http\Controllers\CatalogueAdminController;
 use App\Http\Controllers\CatalogueController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\StorefrontInboxController;
 use App\Http\Middleware\AuthenticatedSession;
 use App\Recovery;
 use App\Sessions;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::domain(config('foundation.staff'))->prefix('staff')->group(function () {
@@ -29,6 +31,9 @@ Route::domain(config('foundation.staff'))->prefix('staff')->group(function () {
         Route::get('settings', [GovernanceController::class, 'settings']);
         Route::get('health', [GovernanceController::class, 'health']);
         Route::get('audit', [GovernanceController::class, 'audit']);
+        Route::get('exports/{reference}', function (string $reference, Request $r, AdminExportService $exports) {
+            return $exports->download($r->user('staff'), $reference);
+        })->whereUuid('reference');
         Route::post('recovery/open', [Recovery::class, 'open']);
         Route::post('recovery/review', [Recovery::class, 'review']);
     });

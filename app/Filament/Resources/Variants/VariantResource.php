@@ -6,6 +6,7 @@ use App\Catalogue;
 use App\Filament\Resources\Variants\Pages\ManageVariants;
 use App\Filament\StaffResource;
 use App\Models\Variant;
+use App\SupportAndContentService;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -26,6 +27,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use UnitEnum;
 
 class VariantResource extends StaffResource
 {
@@ -34,6 +36,8 @@ class VariantResource extends StaffResource
     protected static ?string $pluralModelLabel = 'Products';
 
     protected static ?string $modelLabel = 'Product';
+
+    protected static string|UnitEnum|null $navigationGroup = 'Catalogue & Stock';
 
     protected static ?int $navigationSort = 1;
 
@@ -76,6 +80,9 @@ class VariantResource extends StaffResource
                 TextColumn::make('status')->badge()->color(fn (string $state) => match ($state) {
                     'published' => 'success', 'archived' => 'gray', default => 'warning',
                 }),
+                TextColumn::make('spec_status')->label('Specs')->badge()->color(fn (?string $state) => match ($state) {
+                    'VERIFIED' => 'success', 'NEEDS_UPDATE' => 'danger', default => 'warning',
+                })->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('price')->money('INR', divideBy: 100)->sortable()->placeholder('Unset'),
                 TextColumn::make('physical')->label('Stock')->sortable()->description(fn (Variant $record) => $record->held.' reserved')->color(fn (Variant $record) => $record->alert !== null ? 'danger' : null),
                 TextColumn::make('media_state')->label('Image processing')->badge()->toggleable(isToggledHiddenByDefault: true),
@@ -115,6 +122,17 @@ class VariantResource extends StaffResource
                         ->schema([Hidden::make('version'), FileUpload::make('file')->label('Product image')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(6144)->storeFiles(false)->required()]),
                     static::visibilityAction('publish')->hidden(fn (Variant $record) => $record->status === 'published'),
                     static::visibilityAction('archive')->color('danger')->hidden(fn (Variant $record) => $record->status === 'archived'),
+                    Action::make('specCheck')->label('Spec verification')
+                        ->visible(fn () => static::allows('specifications.verify') || static::allows('specifications.flag') || static::allows('specifications.override'))
+                        ->schema([
+                            Select::make('decision')->options(fn (): array => array_filter([
+                                'VERIFIED' => static::allows('specifications.verify') ? 'Verified' : null,
+                                'NEEDS_UPDATE' => static::allows('specifications.flag') ? 'Flag needs update' : null,
+                                'OVERRIDE' => static::allows('specifications.override') ? 'Super Admin override verified' : null,
+                            ]))->required(),
+                            Textarea::make('reason')->maxLength(255),
+                        ])
+                        ->action(fn (Variant $record, array $data, Action $action) => static::runAction($action, fn () => app(SupportAndContentService::class)->verifyVariantSpecs(static::staff(), $record->id, $data['decision'], $data['reason'] ?? null))),
                 ]),
             ]);
     }

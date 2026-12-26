@@ -2,23 +2,74 @@
       const buildSpecs = {
         '01': {
           title: '01 / APEX GAMING RIGS',
-          cat: 'HIGH-FPS / IMMERSIVE PLAY',
-          summary: 'Built for competitive esports titles and ultra-settings 1440p/4K AAA gaming with tuned airflow and zero thermal throttling.',
+          cat: 'STARTING FROM ₹50,000+ · ESPORTS & 1080P/1440P/4K',
+          summary: 'Built for competitive esports titles and ultra-settings 1440p/4K AAA gaming with tuned airflow and multi-hour thermal burn-in.',
           use: 'GAMING'
         },
         '02': {
           title: '02 / CREATOR WORKSTATIONS',
-          cat: 'RENDER / EDIT / STREAM',
+          cat: 'STARTING FROM ₹90,000+ · EDITING, 3D & STREAMING',
           summary: 'Multi-core CPU and high-VRAM GPU configurations engineered for Premiere Pro, DaVinci Resolve, Blender, and live streaming.',
           use: 'WORKSTATION'
         },
         '03': {
           title: '03 / BESPOKE CUSTOM BUILDS',
-          cat: 'TAILORED TO YOUR BUDGET',
-          summary: 'Every component hand-picked around your exact target budget, desk footprint, and aesthetic direction.',
+          cat: 'CUSTOM FROM ₹45,000+ · QUOTE ON REQUEST',
+          summary: 'Hand-picked around your exact target budget, desk footprint, and aesthetic direction with zero forced bundles.',
           use: 'CONTENT CREATION'
+        },
+        '04': {
+          title: '04 / AI, THREADRIPPER & XEON WORKSTATIONS',
+          cat: 'QUOTE ON REQUEST · ENTERPRISE & GST INVOICING AVAILABLE',
+          summary: 'Multi-GPU & ECC memory ready workstations for LLM training, rendering, CAD, and 24/7 studio workloads.',
+          use: 'WORKSTATION'
         }
       };
+
+      // THEME TOGGLE (DEFAULT DARK MODE)
+      const root = document.documentElement;
+      const themeBtns = document.querySelectorAll('[data-theme-toggle]');
+      function applyTheme(mode) {
+        const next = mode === 'light' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('genzpc-theme', next); } catch {}
+        themeBtns.forEach(function (btn) {
+          btn.setAttribute('aria-pressed', String(next === 'light'));
+          btn.innerHTML = next === 'light' ? '&#9790; DARK' : '&#9728; LIGHT';
+        });
+      }
+      let savedTheme = 'dark';
+      try { savedTheme = localStorage.getItem('genzpc-theme') || 'dark'; } catch {}
+      applyTheme(savedTheme);
+      themeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyTheme(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+        });
+      });
+
+      // CURSOR-FOLLOW YELLOW-GOLD GLOW
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reducedMotion) {
+        document.addEventListener('pointermove', function (e) {
+          const el = e.target.closest('.glow-target, .btn-brutal, .build-row, .arch-card, .bento-cell, .grid-4-cell, .catalog-card, #cards .card');
+          if (!el) return;
+          const r = el.getBoundingClientRect();
+          el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+          el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+        });
+      }
+
+      // GLOBAL SCROLL PROGRESS RULER (0% - 100%)
+      const rulerMarker = document.getElementById('scrollRulerMarker');
+      function updateScrollRuler() {
+        if (!rulerMarker) return;
+        const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = max > 0 ? Math.min(100, Math.max(0, Math.round((window.scrollY / max) * 100))) : 0;
+        rulerMarker.style.top = pct + '%';
+        rulerMarker.textContent = pct + '%';
+      }
+      window.addEventListener('scroll', updateScrollRuler, { passive: true });
+      window.addEventListener('resize', updateScrollRuler, { passive: true });
 
       const toastBar = document.getElementById('toastBar');
       let toastTimer = null;
@@ -47,21 +98,22 @@
 
         views.forEach(function (v) { v.classList.remove('active'); });
         targetEl.classList.add('active');
-        document.dispatchEvent(new CustomEvent('page-change',{detail:route}));
+        document.dispatchEvent(new CustomEvent('page-change', { detail: route }));
 
         navLinks.forEach(function (btn) {
           btn.classList.toggle('active', btn.getAttribute('data-route') === route);
         });
 
         mobileDrawer.querySelectorAll('button').forEach(function (btn) {
-          if (!btn.classList.contains('mobile-cta')) {
+          if (!btn.classList.contains('mobile-cta') && btn.hasAttribute('data-route')) {
             btn.classList.toggle('active', btn.getAttribute('data-route') === route);
           }
         });
 
         mobileDrawer.classList.remove('open');
         mobileMenuBtn.setAttribute('aria-expanded', 'false');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
+        requestAnimationFrame(updateScrollRuler);
       }
 
       document.querySelectorAll('[data-route]').forEach(function (el) {
@@ -75,89 +127,114 @@
         mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
       });
 
+      // CATALOG OVERVIEW CARD FILTER SHORTCUT
+      document.querySelectorAll('[data-catalog-cat]').forEach(function (card) {
+        card.addEventListener('click', function () {
+          const mode = card.getAttribute('data-catalog-cat');
+          if (mode === 'builder') {
+            navigateTo('builder');
+            return;
+          }
+          if (mode === 'builds') {
+            navigateTo('builds');
+            return;
+          }
+          const shopEl = document.getElementById('shop');
+          shopEl?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth' });
+        });
+      });
+
       // HOME ACCORDION
       document.querySelectorAll('#homeAccordion .acc-trigger').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          const item = btn.closest('.acc-item');
-          const wasOpen = item.classList.contains('open');
-          document.querySelectorAll('#homeAccordion .acc-item').forEach(function (i) {
-            i.classList.remove('open');
-            i.querySelector('.acc-icon').textContent = '+';
+          const item = btn.parentElement;
+          const isOpen = item.classList.contains('open');
+          document.querySelectorAll('#homeAccordion .acc-item').forEach(function (el) {
+            el.classList.remove('open');
+            el.querySelector('.acc-icon').textContent = '+';
           });
-          if (!wasOpen) {
+          if (!isOpen) {
             item.classList.add('open');
             btn.querySelector('.acc-icon').textContent = '−';
           }
         });
       });
 
-      function prefillAndGoToContact(useTag, partNote) {
-        document.querySelectorAll('#primaryUseTags .use-tag').forEach(function (t) {
-          t.classList.toggle('selected', t.getAttribute('data-use') === useTag);
-        });
-        if (partNote) {
-          document.getElementById('fieldNotes').value = 'INTERESTED IN: ' + partNote;
-        }
-        navigateTo('contact');
-      }
-
-      // PREFILL BUTTONS ON BUILDS PAGE
-      document.querySelectorAll('[data-prefill]').forEach(function (btn) {
-        btn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          prefillAndGoToContact(btn.getAttribute('data-prefill'), btn.closest('.build-row').querySelector('.build-row-title').textContent.trim());
-        });
-      });
-
-      // MODAL FOR FEATURED RIGS & BRAND SYSTEM
-      const modal = document.getElementById('infoModal');
+      // MODAL CONTROLS
+      const infoModal = document.getElementById('infoModal');
       const modalTitle = document.getElementById('modalTitle');
       const modalBody = document.getElementById('modalBody');
       const modalCloseBtn = document.getElementById('modalCloseBtn');
 
-      function openModal(title, html) {
+      function openModal(title, htmlContent) {
         modalTitle.textContent = title;
-        modalBody.innerHTML = html;
-        modal.classList.add('open');
+        modalBody.innerHTML = htmlContent;
+        infoModal.classList.add('open');
       }
 
       function closeModal() {
-        modal.classList.remove('open');
+        infoModal.classList.remove('open');
       }
 
       modalCloseBtn.addEventListener('click', closeModal);
-      modal.addEventListener('click', function (e) {
-        if (e.target === modal) closeModal();
+      infoModal.addEventListener('click', function (e) {
+        if (e.target === infoModal) closeModal();
+      });
+
+      function prefillAndGoToContact(useType, notesPrefix) {
+        navigateTo('contact');
+        document.querySelectorAll('#primaryUseTags .use-tag').forEach(function (tag) {
+          tag.classList.toggle('selected', tag.getAttribute('data-use') === useType);
+        });
+        if (notesPrefix) {
+          document.getElementById('fieldNotes').value = 'INTERESTED IN: ' + notesPrefix + ' — ';
+        }
+      }
+
+      document.querySelectorAll('[data-prefill]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const use = btn.getAttribute('data-prefill');
+          prefillAndGoToContact(use, use + ' TIER');
+        });
       });
 
       document.querySelectorAll('.build-row[data-build-id]').forEach(function (row) {
-        row.addEventListener('click', function () {
+        row.addEventListener('click', function (e) {
+          if (e.target.closest('button')) return;
           const id = row.getAttribute('data-build-id');
           const spec = buildSpecs[id];
           if (!spec) return;
           openModal(
             spec.title,
-            '<p style="font-size:12px;font-weight:700;text-transform:uppercase;margin:0 0 12px;">' + spec.cat + '</p>' +
+            '<p style="font-size:12px;font-weight:700;text-transform:uppercase;margin:0 0 12px;color:var(--yellow);">' + spec.cat + '</p>' +
             '<p style="font-size:14px;line-height:1.5;margin:0 0 20px;">' + spec.summary + '</p>' +
-            '<button type="button" class="btn-brutal yellow" id="modalSpecBtn"><span>START THIS BUILD</span><span>&#8599;</span></button>'
+            '<div style="display:flex;flex-wrap:wrap;gap:10px;">' +
+              '<button type="button" class="btn-brutal yellow" id="modalSpecBtn"><span>START THIS BUILD</span><span>&#8599;</span></button>' +
+              '<button type="button" class="btn-brutal" id="modalBuilderBtn"><span>OPEN 3D BUILDER</span><span>&#8599;</span></button>' +
+            '</div>'
           );
           document.getElementById('modalSpecBtn').addEventListener('click', function () {
             closeModal();
             prefillAndGoToContact(spec.use, spec.title);
           });
+          document.getElementById('modalBuilderBtn').addEventListener('click', function () {
+            closeModal();
+            navigateTo('builder');
+          });
         });
       });
 
-      document.getElementById('brandSystemBtn').addEventListener('click', function () {
+      document.getElementById('brandSystemBtn')?.addEventListener('click', function () {
         openModal(
           'GENZPC / VISUAL CONSISTENCY SYSTEM',
-          '<p style="font-size:13px;font-weight:700;text-transform:uppercase;margin:0 0 14px;">NEO-BRUTALIST ARCHITECTURAL GRID</p>' +
+          '<p style="font-size:13px;font-weight:700;text-transform:uppercase;margin:0 0 14px;">EDITORIAL HAIRLINE GRID (DARK &amp; LIGHT)</p>' +
           '<ul style="padding-left:18px;font-size:13px;line-height:1.6;margin:0 0 18px;">' +
-            '<li><strong>Colors:</strong> #F8F8F6 Paper, #0B0B0B Ink/Grid, #FFE500 Primary CTA Yellow, #FF3B1D Highlight Red.</li>' +
-            '<li><strong>Typography:</strong> Anton (Condensed Display All Caps) + Space Grotesk (Geometric UI Copy).</li>' +
-            '<li><strong>Grid Rules:</strong> 1.5px solid #0B0B0B structural dividers, 0px border-radius across all components.</li>' +
+            '<li><strong>Colors:</strong> #080808 Pitch Black, #141414 Charcoal Surface, #FFD400 Brand Yellow-Gold, #FFFFFF Crisp White.</li>' +
+            '<li><strong>Typography:</strong> Space Grotesk (Geometric UI &amp; Grid Copy) + Anton (Condensed Display All Caps).</li>' +
+            '<li><strong>Grid Rules:</strong> 1px solid hairline borders, 0px border-radius, Dark &amp; Light mode toggle.</li>' +
           '</ul>' +
-          '<button type="button" class="btn-brutal" id="goToGuidesBtn"><span>OPEN BRAND GUIDES PAGE</span><span>&#8599;</span></button>'
+          '<button type="button" class="btn-brutal yellow" id="goToGuidesBtn"><span>OPEN BRAND GUIDES PAGE</span><span>&#8599;</span></button>'
         );
         document.getElementById('goToGuidesBtn').addEventListener('click', function () {
           closeModal();
@@ -165,7 +242,7 @@
         });
       });
 
-      document.addEventListener('shop-route', e=>navigateTo(e.detail));
+      document.addEventListener('shop-route', function (e) { navigateTo(e.detail); });
       function restoreRoute() {
         closeModal();
         document.querySelector('dialog[open]')?.close();
@@ -178,11 +255,11 @@
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') closeModal();
       });
-      document.querySelectorAll('.build-row[data-build-id]').forEach(row => {
+      document.querySelectorAll('.build-row[data-build-id]').forEach(function (row) {
         if (row.querySelector('button')) return;
         row.tabIndex = 0;
         row.setAttribute('role', 'button');
-        row.addEventListener('keydown', e => {
+        row.addEventListener('keydown', function (e) {
           if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); row.click(); }
         });
       });
@@ -224,7 +301,7 @@
         });
       });
 
-      document.getElementById('buildInquiryForm').addEventListener('submit', async function (e) {
+      document.getElementById('buildInquiryForm')?.addEventListener('submit', async function (e) {
         e.preventDefault();
         const receipt = document.getElementById('specReceipt');
         receipt.classList.remove('visible');
@@ -256,7 +333,7 @@
       });
 
       // NEWSLETTER & SOCIALS
-      document.getElementById('newsletterForm').addEventListener('submit', async function (e) {
+      document.getElementById('newsletterForm')?.addEventListener('submit', async function (e) {
         e.preventDefault();
         const emailInput = document.getElementById('newsletterEmail');
         if (!emailInput.value.trim()) return;
@@ -265,7 +342,7 @@
         emailInput.value = '';
       });
 
-      document.querySelectorAll('.social-btn').forEach(function (btn) {
+      document.querySelectorAll('.social-btn[data-social]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           showToast(btn.getAttribute('data-social').toUpperCase() + ' LINK COMING SOON.');
         });
@@ -276,4 +353,6 @@
           return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
         });
       }
+
+      updateScrollRuler();
     })();

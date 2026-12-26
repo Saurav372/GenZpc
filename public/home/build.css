@@ -9,7 +9,7 @@
     border-bottom: var(--border);
 }
 .studio {
-    background: radial-gradient(ellipse at 50% 42%, #52555b, #191a1e 74%);
+    background: radial-gradient(ellipse at 50% 42%, #24262c, #0c0d10 74%);
     color: white;
     position: sticky;
     top: 0;
@@ -75,10 +75,11 @@
     font: 700 12px var(--font-sans);
     text-transform: uppercase;
     letter-spacing: 0.025em;
-    background: white;
+    background: var(--surface);
     color: var(--ink);
     padding: 11px 14px;
     border: var(--border);
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.18s;
 }
 .camera button {
     border: 1px solid #76787d;
@@ -89,17 +90,15 @@
 #cards .buy button:first-child,
 #modal .buy button:first-child {
     background: var(--yellow);
-    color: black;
-}
-.bench button:disabled,
-.buy button:disabled {
-    opacity: 0.45;
-    cursor: default;
+    color: #080808;
+    border-color: #080808;
 }
 .picker {
     min-width: 0;
     border-left: var(--border);
     padding: clamp(18px, 2.2vw, 50px);
+    background: var(--bg);
+    color: var(--ink);
 }
 .shopNav {
     gap: 6px;
@@ -118,32 +117,46 @@
 #total {
     font-size: clamp(21px, 1.7vw, 36px);
 }
+.bench button:disabled,
+.buy button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
 #slots {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1px;
-    background: black;
-    border: 1px solid black;
+    background: var(--line);
+    border: 1px solid var(--line);
 }
 #slots button {
     text-align: left;
     padding: 12px 8px;
     border: 0;
     overflow: hidden;
+    background: var(--surface);
+    color: var(--ink);
 }
 #slots button small {
     display: block;
     margin-bottom: 6px;
+    color: var(--muted);
 }
 #slots button[aria-current='true'] {
-    background: var(--ink);
-    color: white;
+    background: var(--yellow);
+    color: #080808;
+}
+#slots button[aria-current='true'] small {
+    color: #080808;
+}
+#slots button.done {
+    box-shadow: inset 0 -3px 0 #16a34a;
 }
 #slots button.done small {
-    color: #18855b;
+    color: #16a34a;
 }
 #slots button.done[aria-current='true'] small {
-    color: var(--yellow);
+    color: #080808;
 }
 #choices h2,
 .bag h2 {
@@ -191,7 +204,16 @@
     line-height: 1.6;
 }
 .warn {
-    color: #aa270e;
+    color: #dc2626;
+    font-weight: 700;
+}
+#choices .choice button[data-do='select']:not(.accent):not(:disabled) {
+    border-color: #16a34a;
+    color: #16a34a;
+}
+#choices .choice button[data-do='select']:disabled {
+    border-color: #dc2626;
+    color: #dc2626;
 }
 .bag {
     padding: 3vw;
@@ -216,8 +238,8 @@
     flex: 1;
 }
 #cards .buy button:hover {
-    background: black;
-    color: white;
+    background: var(--ink);
+    color: var(--bg);
 }
 @media (max-width: 1050px) {
     .bench {
@@ -323,7 +345,7 @@
     padding: 7px 10px;
 }
 #cards .buy button[aria-pressed='true'] {
-    color: var(--red);
+    color: #dc2626;
 }
 #choices .choice .warn {
     flex-basis: 100%;

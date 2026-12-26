@@ -14,10 +14,13 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use UnitEnum;
 
 class ReviewResource extends StaffResource
 {
     protected static ?string $model = Review::class;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Catalogue & Stock';
 
     protected static ?int $navigationSort = 3;
 
